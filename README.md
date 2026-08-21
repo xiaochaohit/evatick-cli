@@ -1,12 +1,16 @@
+<div align="center">
+
 # EVA CLI
 
-[简体中文](README.md) | [English](README.en.md)
+**为大模型、AI Agent 和自动化提供更易理解的金融数据。**
 
 [![CI](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-**为大模型、AI Agent 和自动化提供更易理解的金融数据。**
+简体中文 · [English](README.en.md)
+
+</div>
 
 EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP API 发现金融标的并查询规范化市场数据。规范标的 ID、一致的 JSON 响应、显式错误和确定性命令，让模型更容易理解、组合和使用金融数据，而不必依赖特定数据提供方的约定。
 

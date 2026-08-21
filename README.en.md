@@ -1,12 +1,16 @@
+<div align="center">
+
 # EVA CLI
 
-[简体中文](README.md) | [English](README.en.md)
+**LLM-ready financial data for AI agents and automation.**
 
 [![CI](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-**LLM-ready financial data for AI agents and automation.**
+[简体中文](README.md) · English
+
+</div>
 
 EVA CLI gives large language models a stable command-line interface for discovering financial instruments and querying normalized market data through the versioned EVA HTTP API. Canonical identifiers, consistent JSON responses, explicit errors, and deterministic commands make financial data easier for models to understand, compose, and use without relying on provider-specific conventions.
 
