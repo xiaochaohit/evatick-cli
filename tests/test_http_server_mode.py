@@ -11,7 +11,7 @@ import pytest
 from tests.test_cli_entrypoint import run_cli
 
 
-class _MarketHandler(BaseHTTPRequestHandler):
+class _EvaHandler(BaseHTTPRequestHandler):
     requests: list[tuple[str, str, Any]] = []
     authorization_headers: list[str | None] = []
 
@@ -27,7 +27,7 @@ class _MarketHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self) -> None:
-        _MarketHandler.authorization_headers.append(self.headers.get("Authorization"))
+        _EvaHandler.authorization_headers.append(self.headers.get("Authorization"))
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length))
         self.requests.append(("POST", self.path, body))
@@ -38,7 +38,7 @@ class _MarketHandler(BaseHTTPRequestHandler):
             else "cn:equity:XSHE:000001"
         )
         self._send({
-            "schema": "market.instrument-resolution.v1",
+            "schema": "eva.instrument-resolution.v1",
             "data": {
                 "status": "resolved",
                 "instrument": {"instrument_id": instrument_id},
@@ -48,36 +48,36 @@ class _MarketHandler(BaseHTTPRequestHandler):
         })
 
     def do_GET(self) -> None:
-        _MarketHandler.authorization_headers.append(self.headers.get("Authorization"))
+        _EvaHandler.authorization_headers.append(self.headers.get("Authorization"))
         self.requests.append(("GET", self.path, None))
         if self.path == "/v1/health":
-            self._send({"schema": "market.health.v1", "data": {"status": "ok", "providers": 1}})
+            self._send({"schema": "eva.health.v1", "data": {"status": "ok", "providers": 1}})
         elif self.path.startswith("/v1/instrument-search"):
             self._send({
-                "schema": "market.instrument-search.v1",
+                "schema": "eva.instrument-search.v1",
                 "data": [{"instrument_id": "cn:equity:XSHE:000001", "name": "平安银行"}],
                 "page": {"next_cursor": None},
                 "meta": {},
             })
         elif self.path.startswith("/v1/instruments?"):
             self._send({
-                "schema": "market.instrument-list.v1",
+                "schema": "eva.instrument-list.v1",
                 "data": [{"instrument_id": "cn:equity:XSHE:000001", "name": "平安银行"}],
                 "page": {"next_cursor": "next-page"},
                 "meta": {},
             })
         elif self.path.endswith("/quote"):
-            self._send({"schema": "market.quote.v1", "data": {"last": "11.11"}, "meta": {}})
+            self._send({"schema": "eva.quote.v1", "data": {"last": "11.11"}, "meta": {}})
         elif self.path.endswith("/constituents?as_of=2026-08-15"):
             self._send({
-                "schema": "market.index-constituent-list.v1",
+                "schema": "eva.index-constituent-list.v1",
                 "data": [{"constituent_symbol": "600000", "rank": 1}],
                 "page": {"next_cursor": None},
                 "meta": {},
             })
         elif "/bars?" in self.path:
             self._send({
-                "schema": "market.bar-list.v1",
+                "schema": "eva.bar-list.v1",
                 "data": [
                     {"trading_date": "2026-08-14", "close": "11.11"},
                     {"trading_date": "2026-08-15", "close": "11.20"},
@@ -87,17 +87,17 @@ class _MarketHandler(BaseHTTPRequestHandler):
             })
         else:
             self._send({
-                "schema": "market.instrument.v1",
+                "schema": "eva.instrument.v1",
                 "data": {"instrument_id": "cn:equity:XSHE:000001", "name": "平安银行"},
                 "meta": {},
             })
 
 
-class MarketServerFixture:
+class EvaServerFixture:
     def __enter__(self) -> str:
-        _MarketHandler.requests = []
-        _MarketHandler.authorization_headers = []
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), _MarketHandler)
+        _EvaHandler.requests = []
+        _EvaHandler.authorization_headers = []
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), _EvaHandler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         return f"http://127.0.0.1:{self.server.server_port}"
@@ -109,7 +109,7 @@ class MarketServerFixture:
 
 
 def test_health_and_instrument_discovery_use_the_server_contract() -> None:
-    with MarketServerFixture() as url:
+    with EvaServerFixture() as url:
         health = run_cli("--server-url", url, "health")
         listing = run_cli("--server-url", url, "instrument", "list", "--type", "equity", "--limit", "1")
         search = run_cli("--server-url", url, "instrument", "search", "--query", "平安银行", "--type", "equity")
@@ -126,20 +126,20 @@ def test_health_and_instrument_discovery_use_the_server_contract() -> None:
 
 def test_unified_configuration_supplies_base_url_and_api_key(tmp_path: Path) -> None:
     configuration = tmp_path / "config.json"
-    with MarketServerFixture() as url:
+    with EvaServerFixture() as url:
         configured = run_cli(
             "--config", str(configuration), "config", "set",
-            "--base-url", url, "--api-key", "mk_test_secret",
+            "--base-url", url, "--api-key", "eva_test_secret",
         )
         health = run_cli(
             "--config", str(configuration), "health",
-            environment_overrides={"EVATICK_SERVER_URL": "", "EVATICK_API_KEY": ""},
+            environment_overrides={"EVA_SERVER_URL": "", "EVA_API_KEY": ""},
         )
         shown = run_cli("--config", str(configuration), "config", "show")
 
     assert configured.returncode == 0
     assert json.loads(health.stdout)["status"] == "ok"
-    assert _MarketHandler.authorization_headers == ["Bearer mk_test_secret"]
+    assert _EvaHandler.authorization_headers == ["Bearer eva_test_secret"]
     assert json.loads(shown.stdout) == {
         "path": str(configuration.resolve()),
         "base_url": url,
@@ -147,14 +147,14 @@ def test_unified_configuration_supplies_base_url_and_api_key(tmp_path: Path) -> 
     }
     assert configuration.stat().st_mode & 0o777 == 0o600
     assert json.loads(configuration.read_text()) == {
-        "schema": "market.cli-config.v1",
+        "schema": "eva.cli-config.v1",
         "base_url": url,
-        "api_key": "mk_test_secret",
+        "api_key": "eva_test_secret",
     }
 
 
 def test_stock_commands_resolve_then_query_normalized_data() -> None:
-    with MarketServerFixture() as url:
+    with EvaServerFixture() as url:
         quote = run_cli("--server-url", url, "stock", "quotes", "--symbol", "000001")
         bars = run_cli(
             "--server-url", url, "stock", "bars", "--symbol", "000001",
@@ -166,13 +166,13 @@ def test_stock_commands_resolve_then_query_normalized_data() -> None:
     assert json.loads(bars.stdout) == [{"trading_date": "2026-08-14", "close": "11.11"}]
     assert ("POST", "/v1/instrument-resolve", {
         "query": "000001", "context": {"instrument_type": "equity", "capability": "bars"},
-    }) in _MarketHandler.requests
-    assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=none", None) in _MarketHandler.requests
+    }) in _EvaHandler.requests
+    assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=none", None) in _EvaHandler.requests
 
 
 def test_index_constituents_and_file_export_use_shared_options(tmp_path: Path) -> None:
     output = tmp_path / "bars.csv"
-    with MarketServerFixture() as url:
+    with EvaServerFixture() as url:
         constituents = run_cli(
             "--server-url", url, "index", "constituents", "--symbol", "000300",
             "--as-of", "2026-08-15",
@@ -191,7 +191,7 @@ def test_parquet_export_uses_the_server_contract(tmp_path: Path) -> None:
     parquet = pytest.importorskip("pyarrow.parquet")
     output = tmp_path / "bars.parquet"
 
-    with MarketServerFixture() as url:
+    with EvaServerFixture() as url:
         exported = run_cli(
             "--server-url", url, "stock", "bars", "--symbol", "000001",
             "--limit", "1", "--output", str(output), "--format", "parquet",

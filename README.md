@@ -1,87 +1,83 @@
-# EVA Tick CLI
+# EVA CLI
 
-`evatick` 0.3 is a small HTTP client for EVA Tick Server v1. It does not load
-AKShare, choose data sources, run provider workers, maintain a function
-registry, or cache market data locally. Those responsibilities belong to the
-server and its Cordis provider plugins.
+`eva` 是 EVA 的命令行客户端，通过版本化 HTTP API 查询规范化的金融标的、行情快照、行情柱和指数成分数据。它适合终端用户、自动化脚本和 AI Agent 调用。
 
-The first release supports mainland A-share equities and SSE, SZSE, and CSI
-indices.
+当前版本支持中国内地 A 股，以及上交所、深交所和中证指数。
 
-## Install the CLI
+## 安装
 
-EVA Tick CLI requires CPython 3.11 or newer.
+需要 CPython 3.11 或更高版本：
 
 ```shell
 python -m pip install .
-evatick --help
-evatick version
+eva --help
+eva version
 ```
 
-The CLI reads the server address and API key from one owner-only JSON
-configuration file. The default path is `~/.config/evatick/config.json`
-(`$XDG_CONFIG_HOME` and `$EVATICK_CONFIG` are honored):
-
-```shell
-evatick config set --base-url https://market.example.com --api-key 'mk_...'
-evatick config show
-evatick health
-```
-
-The file retains schema `market.cli-config.v1` for compatibility and is written
-with mode `0600`.
-`config show` redacts the key. For temporary overrides, use `--server-url`,
-`--api-key`, `EVATICK_SERVER_URL`, or `EVATICK_API_KEY`; explicit options
-take precedence over environment variables, which take precedence over the file.
-The default server address remains `http://127.0.0.1:8765` when no value is set.
-
-## Commands
-
-```text
-evatick health
-evatick version
-evatick config set|show
-
-evatick instrument list|search|resolve|show
-evatick stock quotes|bars
-evatick index quotes|bars|constituents
-```
-
-Examples:
-
-```shell
-evatick instrument search --query 平安银行 --type equity
-evatick stock quotes --symbol 000001
-evatick stock bars --symbol 000001 --start 2026-08-01 --limit 5
-evatick index constituents --symbol 000300 --limit 5
-```
-
-List data commands accept `--output`, `--format`, `--overwrite`, and `--limit`.
-Supported file formats are JSON, JSONL, CSV, and optional Parquet:
+如需导出 Parquet：
 
 ```shell
 python -m pip install 'evatick[parquet]'
-evatick stock bars --symbol 000001 \
-  --output bars.parquet --format parquet
 ```
 
-The server runtime, provider plugins, and OpenAPI source of truth live in the
-separate `evatick-server` repository.
+## 连接服务
 
-Minute bars are available for stocks and indices:
+默认连接 `http://127.0.0.1:8765`。可以将服务地址和 API 密钥保存到仅当前用户可读的配置文件：
 
 ```shell
-evatick stock bars --symbol 000001 --interval 5m --start 2026-08-14 --end 2026-08-14
-evatick index bars --symbol 000300 --interval 15m --start 2026-08-14 --end 2026-08-14
+eva config set --base-url https://api.example.com --api-key 'eva_...'
+eva config show
+eva health
 ```
 
-## Development
+默认配置文件位于 `~/.config/eva/config.json`。也可以使用以下环境变量：
+
+- `EVA_CONFIG`：指定配置文件路径
+- `EVA_SERVER_URL`：临时覆盖服务地址
+- `EVA_API_KEY`：临时覆盖 API 密钥
+
+命令行参数优先于环境变量，环境变量优先于配置文件。
+
+## 常用命令
+
+```shell
+eva health
+eva version
+
+eva instrument list
+eva instrument search --query 平安银行 --type equity
+eva instrument resolve --query 000001 --type equity
+eva instrument show --id cn:equity:XSHE:000001
+
+eva stock quotes --symbol 000001
+eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
+
+eva index bars --symbol 000300 --interval 15m \
+  --start 2026-08-14 --end 2026-08-14
+eva index constituents --symbol 000300 --limit 20
+```
+
+## 导出数据
+
+列表命令支持 JSON、JSONL、CSV 和 Parquet：
+
+```shell
+eva stock bars --symbol 000001 \
+  --start 2026-01-01 \
+  --output bars.csv \
+  --format csv
+```
+
+使用 `--overwrite` 覆盖已有文件，使用 `--limit` 控制输出记录数。
+
+## 开发
 
 ```shell
 python -m pip install -e '.[test,parquet]'
 python -m pytest
+python -m build
 ```
 
-Market data is provided for research and reference only and does not constitute
-investment advice. Users are responsible for complying with each provider and
-source site's terms.
+服务端代码和 OpenAPI 契约由独立的 `evatick-server` 仓库维护。
+
+市场数据仅供研究与参考，不构成投资建议。

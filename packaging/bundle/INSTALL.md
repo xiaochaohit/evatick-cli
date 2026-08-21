@@ -1,58 +1,44 @@
-# EVA Tick CLI bundle installation
+# EVA CLI 离线包安装
 
-This bundle installs the included EVA Tick CLI release.
+安装包内包含 EVA CLI 的 Python wheel、校验文件和跨平台安装脚本。
 
-## Requirements
+## 环境要求
 
-- CPython 3.11–3.14, 64-bit
-- Internet access during installation for the lightweight CLI dependencies
+- 64 位 CPython 3.11–3.14
+- 安装轻量运行依赖时可以访问 Python 包索引
 
-## macOS or Linux
-
-Extract the ZIP, open a terminal in the extracted directory, and run:
+## macOS 或 Linux
 
 ```shell
 sh install.sh
+eva version
+eva --help
 ```
 
-The installer creates an isolated environment under `~/.local/share/evatick`
-and links the command at `~/.local/bin/evatick`.
+默认安装到 `~/.local/share/eva`，并在 `~/.local/bin/eva` 创建命令链接。
 
-Ensure `~/.local/bin` is in `PATH`, then verify:
+可用环境变量：
 
-```shell
-evatick version
-evatick --help
-```
+- `EVA_INSTALL_ROOT`：隔离安装目录
+- `EVA_BIN_DIR`：命令链接目录
+- `EVA_PYTHON`：Python 可执行程序
 
 ## Windows PowerShell
-
-Extract the ZIP, open PowerShell in the extracted directory, and run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\install.ps1
+eva version
 ```
 
-The installer creates an isolated environment under `%LOCALAPPDATA%\evatick`
-and creates `%LOCALAPPDATA%\evatick\bin\evatick.cmd`.
+默认安装到 `%LOCALAPPDATA%\eva`，命令入口为 `%LOCALAPPDATA%\eva\bin\eva.cmd`。
 
-Add `%LOCALAPPDATA%\evatick\bin` to `PATH`, then run `evatick version`.
-
-## Custom locations
-
-macOS/Linux environment variables:
-
-- `EVATICK_INSTALL_ROOT`: isolated CLI location
-- `EVATICK_BIN_DIR`: command-link directory
-- `EVATICK_PYTHON`: Python executable
-
-Windows installer parameters:
+自定义安装目录：
 
 ```powershell
-.\install.ps1 -InstallRoot D:\Apps\evatick -BinDir D:\Apps\bin
+.\install.ps1 -InstallRoot D:\Apps\eva -BinDir D:\Apps\bin
 ```
 
-## Integrity
+## 完整性校验
 
-`SHA256SUMS` contains a checksum for every bundled payload file. Verify it before installation when the ZIP was transferred through an untrusted channel.
+`SHA256SUMS` 记录安装包内所有文件的 SHA-256。通过不可信渠道传输后，应在安装前校验。

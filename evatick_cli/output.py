@@ -89,7 +89,7 @@ def _write_parquet(target: Path, records: Any, overwrite: bool) -> None:
     except ImportError as error:
         raise SerializationError(
             "PARQUET_UNAVAILABLE",
-            "parquet output requires the evatick[parquet] extra",
+            "Parquet output requires the evatick[parquet] extra",
         ) from error
 
     _validate_target(target, overwrite)

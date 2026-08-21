@@ -48,7 +48,7 @@ class EvaTickHttpClient:
             method=method,
             headers={
                 "Accept": "application/json",
-                "User-Agent": f"evatick/{__version__}",
+                "User-Agent": f"eva/{__version__}",
                 **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}),
                 **({"Content-Type": "application/json"} if body else {}),
             },
@@ -94,7 +94,7 @@ class EvaTickHttpClient:
                     continue
                 raise InvocationError(
                     "SERVER_UNAVAILABLE",
-                    "market server is unavailable",
+                    "EVA service is unavailable",
                     True,
                 ) from None
             except json.JSONDecodeError:

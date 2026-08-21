@@ -32,8 +32,8 @@ def test_root_help_is_compact_plain_text() -> None:
 
     assert result.returncode == 0
     assert result.stderr == ""
-    assert result.stdout.startswith("NAME\n    evatick\n\nPURPOSE\n")
-    assert "evatick [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]" in result.stdout
+    assert result.stdout.startswith("NAME\n    eva\n\nPURPOSE\n")
+    assert "eva [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]" in result.stdout
     assert "\x1b[" not in result.stdout
 
 
@@ -43,8 +43,8 @@ def test_version_reports_only_cli_and_server_contract_versions() -> None:
     assert result.returncode == 0
     assert result.stderr == ""
     assert json.loads(result.stdout) == {
-        "evatick_cli": "0.3.0",
-        "evatick_server_api": "v1",
+        "eva_cli": "0.3.0",
+        "eva_server_api": "v1",
         "python": platform.python_version(),
     }
 

@@ -19,14 +19,14 @@ class CliConfiguration:
 
 
 def default_configuration_path() -> Path:
-    override = os.environ.get("EVATICK_CONFIG")
+    override = os.environ.get("EVA_CONFIG")
     if override:
         return Path(override).expanduser()
     if os.name == "nt":
         root = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     else:
         root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return root / "evatick" / "config.json"
+    return root / "eva" / "config.json"
 
 
 def load_configuration(path: Path) -> CliConfiguration:
@@ -40,8 +40,8 @@ def load_configuration(path: Path) -> CliConfiguration:
         value: Any = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise ConfigurationError(f"cannot read configuration file: {path}") from error
-    if not isinstance(value, dict) or value.get("schema") != "market.cli-config.v1":
-        raise ConfigurationError("configuration schema must be market.cli-config.v1")
+    if not isinstance(value, dict) or value.get("schema") != "eva.cli-config.v1":
+        raise ConfigurationError("configuration schema must be eva.cli-config.v1")
     unknown = set(value) - {"schema", "base_url", "api_key"}
     if unknown:
         raise ConfigurationError(f"configuration contains unknown field: {sorted(unknown)[0]}")
@@ -61,7 +61,7 @@ def save_configuration(path: Path, configuration: CliConfiguration) -> None:
     path = path.expanduser()
     path.parent.mkdir(parents=True, exist_ok=True)
     value = {
-        "schema": "market.cli-config.v1",
+        "schema": "eva.cli-config.v1",
         **({"base_url": configuration.base_url} if configuration.base_url else {}),
         **({"api_key": configuration.api_key} if configuration.api_key else {}),
     }

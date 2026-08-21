@@ -27,9 +27,9 @@ class EvaTickRoot(click.Group):
     """Render compact deterministic root help for people and models."""
 
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
-        formatter.write("NAME\n    evatick\n\n")
-        formatter.write("PURPOSE\n    通过 EVA Tick Server 查询第一版股票和指数数据。\n\n")
-        formatter.write("USAGE\n    evatick [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]\n\n")
+        formatter.write("NAME\n    eva\n\n")
+        formatter.write("PURPOSE\n    通过 EVA 查询股票和指数数据。\n\n")
+        formatter.write("USAGE\n    eva [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]\n\n")
         formatter.write("OPTIONS\n    --config PATH\n    --server-url URL\n    --api-key KEY\n\n")
         formatter.write("COMMANDS\n")
         for name in self.list_commands(ctx):
@@ -100,12 +100,12 @@ def _resolve(
 )
 @click.option(
     "--server-url",
-    envvar="EVATICK_SERVER_URL",
+    envvar="EVA_SERVER_URL",
     default=None,
 )
-@click.option("--api-key", envvar="EVATICK_API_KEY", default=None, hidden=True)
+@click.option("--api-key", envvar="EVA_API_KEY", default=None, hidden=True)
 def cli(configuration_path: Path | None, server_url: str | None, api_key: str | None) -> None:
-    """EVA Tick Server client."""
+    """EVA market data client."""
     path = (configuration_path or default_configuration_path()).expanduser()
     configuration = load_configuration(path)
     context = click.get_current_context()
@@ -161,8 +161,8 @@ def health_command(timeout: float, retries: int) -> None:
 @cli.command("version")
 def version_command() -> None:
     click.echo(dumps({
-        "evatick_cli": __version__,
-        "evatick_server_api": "v1",
+        "eva_cli": __version__,
+        "eva_server_api": "v1",
         "python": platform.python_version(),
     }))
 
@@ -378,7 +378,7 @@ def index_constituents_command(symbol: str, as_of: str | None, **options: Any) -
 
 def main() -> None:
     try:
-        cli.main(prog_name="evatick", standalone_mode=False)
+        cli.main(prog_name="eva", standalone_mode=False)
     except click.UsageError as error:
         _fail("INVALID_ARGUMENT", error.format_message(), False, 2)
     except SerializationError as error:

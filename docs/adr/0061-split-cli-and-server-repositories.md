@@ -6,8 +6,8 @@ Accepted.
 
 ## Decision
 
-EVA Tick CLI owns the Python command-line client, local configuration, output
-serialization, packaging, and CLI-facing tests. EVA Tick Server owns the HTTP
+EVA CLI owns the Python command-line client, local configuration, output
+serialization, packaging, and CLI-facing tests. EVA service owns the HTTP
 contract, runtime, storage, provider plugins, deployment files, and server
 tests in a separate repository.
 

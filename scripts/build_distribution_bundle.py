@@ -39,9 +39,9 @@ def main() -> None:
     if not wheel.is_file():
         raise SystemExit(f"wheel not found after build: {wheel}")
 
-    output = PROJECT_ROOT / "dist" / f"evatick-bundle-{version}.zip"
-    with tempfile.TemporaryDirectory(prefix="evatick-bundle-") as temporary:
-        bundle = Path(temporary) / f"evatick-bundle-{version}"
+    output = PROJECT_ROOT / "dist" / f"eva-cli-bundle-{version}.zip"
+    with tempfile.TemporaryDirectory(prefix="eva-cli-bundle-") as temporary:
+        bundle = Path(temporary) / f"eva-cli-bundle-{version}"
         shutil.copytree(PROJECT_ROOT / "packaging" / "bundle", bundle)
         packages = bundle / "packages"
         packages.mkdir()
