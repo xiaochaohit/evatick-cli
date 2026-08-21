@@ -6,7 +6,9 @@
 [![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-EVA CLI is a command-line client for discovering financial instruments and querying normalized market data through the versioned EVA HTTP API. It is designed for terminal users, automation scripts, and AI agents.
+**LLM-ready financial data for AI agents and automation.**
+
+EVA CLI gives large language models a stable command-line interface for discovering financial instruments and querying normalized market data through the versioned EVA HTTP API. Canonical identifiers, consistent JSON responses, explicit errors, and deterministic commands make financial data easier for models to understand, compose, and use without relying on provider-specific conventions.
 
 The current release covers mainland China A-shares and indices published by the Shanghai Stock Exchange, Shenzhen Stock Exchange, and China Securities Index.
 
@@ -19,6 +21,7 @@ Suggested content: instrument search -> instrument resolution -> bar query.
 
 ## Why EVA CLI?
 
+- **Built for LLMs and AI agents** — predictable schemas, canonical identifiers, and structured errors reduce ambiguity and avoid parsing presentation-oriented text.
 - **One stable interface** — work with canonical instruments instead of provider-specific function names and identifiers.
 - **Automation-friendly output** — successful results are emitted as compact JSON; errors are structured JSON on standard error.
 - **Explicit instrument resolution** — search, inspect, and resolve ambiguous codes before requesting data.

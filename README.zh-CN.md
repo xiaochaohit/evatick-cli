@@ -6,7 +6,9 @@
 [![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-EVA CLI 是一个命令行客户端，通过版本化的 EVA HTTP API 发现金融标的并查询规范化市场数据，适合终端用户、自动化脚本和 AI Agent 调用。
+**为大模型、AI Agent 和自动化提供更易理解的金融数据。**
+
+EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP API 发现金融标的并查询规范化市场数据。规范标的 ID、一致的 JSON 响应、显式错误和确定性命令，让模型更容易理解、组合和使用金融数据，而不必依赖特定数据提供方的约定。
 
 当前版本覆盖中国内地 A 股，以及由上海证券交易所、深圳证券交易所和中证指数发布的指数。
 
@@ -19,6 +21,7 @@ EVA CLI 是一个命令行客户端，通过版本化的 EVA HTTP API 发现金�
 
 ## 为什么选择 EVA CLI？
 
+- **面向大模型和 AI Agent 设计**：可预测的数据结构、规范标的 ID 和结构化错误能够减少歧义，避免解析面向展示的自由文本。
 - **统一且稳定的接口**：使用规范金融标的，不必依赖特定数据提供方的函数名和标识。
 - **便于自动化**：成功结果以紧凑 JSON 输出，错误以结构化 JSON 写入标准错误流。
 - **显式标的解析**：先搜索、检查并消除代码歧义，再请求市场数据。
