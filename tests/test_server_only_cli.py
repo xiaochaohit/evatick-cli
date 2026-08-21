@@ -10,7 +10,7 @@ def test_root_exposes_only_the_first_server_command_tree() -> None:
 
     assert result.returncode == 0
     assert result.stderr == ""
-    assert result.stdout.startswith("NAME\n    market-cli\n")
+    assert result.stdout.startswith("NAME\n    evatick\n")
     command_lines = {
         line.strip()
         for line in result.stdout.splitlines()

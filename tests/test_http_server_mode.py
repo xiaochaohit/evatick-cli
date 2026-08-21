@@ -133,7 +133,7 @@ def test_unified_configuration_supplies_base_url_and_api_key(tmp_path: Path) -> 
         )
         health = run_cli(
             "--config", str(configuration), "health",
-            environment_overrides={"MARKET_CLI_SERVER_URL": "", "MARKET_CLI_API_KEY": ""},
+            environment_overrides={"EVATICK_SERVER_URL": "", "EVATICK_API_KEY": ""},
         )
         shown = run_cli("--config", str(configuration), "config", "show")
 

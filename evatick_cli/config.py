@@ -19,14 +19,14 @@ class CliConfiguration:
 
 
 def default_configuration_path() -> Path:
-    override = os.environ.get("MARKET_CLI_CONFIG")
+    override = os.environ.get("EVATICK_CONFIG")
     if override:
         return Path(override).expanduser()
     if os.name == "nt":
         root = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     else:
         root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return root / "market-cli" / "config.json"
+    return root / "evatick" / "config.json"
 
 
 def load_configuration(path: Path) -> CliConfiguration:

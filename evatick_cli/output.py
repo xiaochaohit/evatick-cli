@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from market_cli.serialization import SerializationError, to_json_value
+from evatick_cli.serialization import SerializationError, to_json_value
 
 
 def _apply_limit(value: Any, limit: int | None) -> Any:
@@ -89,7 +89,7 @@ def _write_parquet(target: Path, records: Any, overwrite: bool) -> None:
     except ImportError as error:
         raise SerializationError(
             "PARQUET_UNAVAILABLE",
-            "parquet output requires the market-cli[parquet] extra",
+            "parquet output requires the evatick[parquet] extra",
         ) from error
 
     _validate_target(target, overwrite)

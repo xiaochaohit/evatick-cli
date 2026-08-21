@@ -7,7 +7,7 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from market_cli import __version__
+from evatick_cli import __version__
 
 
 class InvocationError(Exception):
@@ -18,7 +18,7 @@ class InvocationError(Exception):
         self.retryable = retryable
 
 
-class MarketHttpClient:
+class EvaTickHttpClient:
     def __init__(
         self, base_url: str, timeout: float, retries: int, api_key: str | None = None
     ) -> None:
@@ -48,7 +48,7 @@ class MarketHttpClient:
             method=method,
             headers={
                 "Accept": "application/json",
-                "User-Agent": f"market-cli/{__version__}",
+                "User-Agent": f"evatick/{__version__}",
                 **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}),
                 **({"Content-Type": "application/json"} if body else {}),
             },

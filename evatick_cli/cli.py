@@ -8,28 +8,28 @@ from urllib.parse import quote, urlencode
 
 import click
 
-from market_cli import __version__
-from market_cli.config import (
+from evatick_cli import __version__
+from evatick_cli.config import (
     CliConfiguration,
     ConfigurationError,
     default_configuration_path,
     load_configuration,
     save_configuration,
 )
-from market_cli.http_client import InvocationError, MarketHttpClient
-from market_cli.output import export_result
-from market_cli.serialization import SerializationError, dumps
+from evatick_cli.http_client import EvaTickHttpClient, InvocationError
+from evatick_cli.output import export_result
+from evatick_cli.serialization import SerializationError, dumps
 
 F = TypeVar("F", bound=Callable[..., Any])
 
 
-class MarketRoot(click.Group):
+class EvaTickRoot(click.Group):
     """Render compact deterministic root help for people and models."""
 
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
-        formatter.write("NAME\n    market-cli\n\n")
-        formatter.write("PURPOSE\n    通过 Market Server 查询第一版股票和指数数据。\n\n")
-        formatter.write("USAGE\n    market-cli [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]\n\n")
+        formatter.write("NAME\n    evatick\n\n")
+        formatter.write("PURPOSE\n    通过 EVA Tick Server 查询第一版股票和指数数据。\n\n")
+        formatter.write("USAGE\n    evatick [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]\n\n")
         formatter.write("OPTIONS\n    --config PATH\n    --server-url URL\n    --api-key KEY\n\n")
         formatter.write("COMMANDS\n")
         for name in self.list_commands(ctx):
@@ -50,9 +50,9 @@ def data_options(function: F) -> F:
     return function
 
 
-def _client(timeout: float, retries: int) -> MarketHttpClient:
+def _client(timeout: float, retries: int) -> EvaTickHttpClient:
     params = click.get_current_context().find_root().params
-    return MarketHttpClient(params["server_url"], timeout, retries, params["api_key"])
+    return EvaTickHttpClient(params["server_url"], timeout, retries, params["api_key"])
 
 
 def _emit(
@@ -82,7 +82,7 @@ def _query(values: dict[str, Any]) -> str:
 
 
 def _resolve(
-    client: MarketHttpClient,
+    client: EvaTickHttpClient,
     symbol: str,
     instrument_type: str,
     capability: str,
@@ -90,7 +90,7 @@ def _resolve(
     return client.resolve(symbol, instrument_type, capability)
 
 
-@click.group(cls=MarketRoot)
+@click.group(cls=EvaTickRoot)
 @click.option(
     "--config",
     "configuration_path",
@@ -100,12 +100,12 @@ def _resolve(
 )
 @click.option(
     "--server-url",
-    envvar="MARKET_CLI_SERVER_URL",
+    envvar="EVATICK_SERVER_URL",
     default=None,
 )
-@click.option("--api-key", envvar="MARKET_CLI_API_KEY", default=None, hidden=True)
+@click.option("--api-key", envvar="EVATICK_API_KEY", default=None, hidden=True)
 def cli(configuration_path: Path | None, server_url: str | None, api_key: str | None) -> None:
-    """Market Server client."""
+    """EVA Tick Server client."""
     path = (configuration_path or default_configuration_path()).expanduser()
     configuration = load_configuration(path)
     context = click.get_current_context()
@@ -161,8 +161,8 @@ def health_command(timeout: float, retries: int) -> None:
 @cli.command("version")
 def version_command() -> None:
     click.echo(dumps({
-        "market_cli": __version__,
-        "market_server_api": "v1",
+        "evatick_cli": __version__,
+        "evatick_server_api": "v1",
         "python": platform.python_version(),
     }))
 
@@ -378,7 +378,7 @@ def index_constituents_command(symbol: str, as_of: str | None, **options: Any) -
 
 def main() -> None:
     try:
-        cli.main(prog_name="market-cli", standalone_mode=False)
+        cli.main(prog_name="evatick", standalone_mode=False)
     except click.UsageError as error:
         _fail("INVALID_ARGUMENT", error.format_message(), False, 2)
     except SerializationError as error:

@@ -2,16 +2,13 @@
 set -eu
 
 bundle_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-python_command=${MARKET_CLI_PYTHON:-python3}
-install_root=${MARKET_CLI_INSTALL_ROOT:-"$HOME/.local/share/market-cli"}
-bin_dir=${MARKET_CLI_BIN_DIR:-"$HOME/.local/bin"}
-codex_root=${CODEX_HOME:-"$HOME/.codex"}
-skills_root=${MARKET_CLI_SKILLS_ROOT:-"$codex_root/skills"}
-skill_target="$skills_root/market-cli"
-wheel=$(find "$bundle_dir/packages" -maxdepth 1 -name 'market_cli-*-py3-none-any.whl' -print | head -n 1)
+python_command=${EVATICK_PYTHON:-python3}
+install_root=${EVATICK_INSTALL_ROOT:-"$HOME/.local/share/evatick"}
+bin_dir=${EVATICK_BIN_DIR:-"$HOME/.local/bin"}
+wheel=$(find "$bundle_dir/packages" -maxdepth 1 -name 'evatick-*-py3-none-any.whl' -print | head -n 1)
 
 if [ -z "$wheel" ]; then
-    echo "Market CLI wheel is missing from the bundle." >&2
+    echo "EVA Tick CLI wheel is missing from the bundle." >&2
     exit 1
 fi
 
@@ -20,18 +17,10 @@ fi
     exit 1
 }
 
-mkdir -p "$install_root" "$bin_dir" "$skills_root"
+mkdir -p "$install_root" "$bin_dir"
 "$python_command" -m venv "$install_root/venv"
 "$install_root/venv/bin/python" -m pip install --upgrade "$wheel"
-ln -sfn "$install_root/venv/bin/market-cli" "$bin_dir/market-cli"
+ln -sfn "$install_root/venv/bin/evatick" "$bin_dir/evatick"
 
-if [ -e "$skill_target" ]; then
-    backup="$skill_target.backup.$(date +%Y%m%d%H%M%S)"
-    mv "$skill_target" "$backup"
-    echo "Existing skill backed up to: $backup"
-fi
-cp -R "$bundle_dir/skills/market-cli" "$skill_target"
-
-"$install_root/venv/bin/market-cli" version
-echo "Market CLI installed: $bin_dir/market-cli"
-echo "Codex skill installed: $skill_target"
+"$install_root/venv/bin/evatick" version
+echo "EVA Tick CLI installed: $bin_dir/evatick"

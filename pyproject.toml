@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "market-cli"
+name = "evatick"
 version = "0.3.0"
-description = "Lightweight HTTP client for Market Server v1"
+description = "Lightweight HTTP client for EVA Tick Server v1"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
@@ -19,10 +19,10 @@ parquet = ["pyarrow>=18,<24"]
 test = ["pytest>=9,<10"]
 
 [project.scripts]
-market-cli = "market_cli.cli:main"
+evatick = "evatick_cli.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
-include = ["market_cli*"]
+include = ["evatick_cli*"]
