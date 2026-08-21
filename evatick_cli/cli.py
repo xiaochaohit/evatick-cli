@@ -20,6 +20,8 @@ from evatick_cli.http_client import EvaTickHttpClient, InvocationError
 from evatick_cli.output import export_result
 from evatick_cli.serialization import SerializationError, dumps
 
+DEFAULT_SERVER_URL = "https://api.evatick.com"
+
 F = TypeVar("F", bound=Callable[..., Any])
 
 
@@ -110,7 +112,7 @@ def cli(configuration_path: Path | None, server_url: str | None, api_key: str | 
     configuration = load_configuration(path)
     context = click.get_current_context()
     context.params["configuration_path"] = path
-    context.params["server_url"] = server_url or configuration.base_url or "http://127.0.0.1:8765"
+    context.params["server_url"] = server_url or configuration.base_url or DEFAULT_SERVER_URL
     context.params["api_key"] = api_key or configuration.api_key
 
 

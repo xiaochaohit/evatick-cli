@@ -60,7 +60,7 @@ python -m pip install '.[parquet]'
 
 ### 连接 EVA
 
-客户端默认连接 `http://127.0.0.1:8765`。可以只配置远程服务地址：
+客户端默认连接托管服务 `https://api.evatick.com`。如需连接其他 EVA 服务，可以覆盖服务地址：
 
 ```shell
 eva config set --base-url https://api.example.com
@@ -160,7 +160,7 @@ eva stock bars --symbol 000001 \
 | 配置项 | 命令行参数 | 环境变量 | 默认值 |
 | --- | --- | --- | --- |
 | 配置文件 | `--config PATH` | `EVA_CONFIG` | macOS/Linux 上为 `~/.config/eva/config.json` |
-| 服务地址 | `--server-url URL` | `EVA_SERVER_URL` | `http://127.0.0.1:8765` |
+| 服务地址 | `--server-url URL` | `EVA_SERVER_URL` | `https://api.evatick.com` |
 | API 密钥（可选） | `--api-key KEY` | `EVA_API_KEY` | 未设置 |
 
 临时覆盖配置或在 CI 中注入密钥时，建议使用环境变量：

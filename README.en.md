@@ -60,7 +60,7 @@ python -m pip install '.[parquet]'
 
 ### Connect to EVA
 
-The client connects to `http://127.0.0.1:8765` by default. You can configure only the remote service URL:
+The client connects to the hosted service at `https://api.evatick.com` by default. To use another EVA service, override the service URL:
 
 ```shell
 eva config set --base-url https://api.example.com
@@ -162,7 +162,7 @@ command-line option > environment variable > configuration file > built-in defau
 | Setting | Command-line option | Environment variable | Default |
 | --- | --- | --- | --- |
 | Configuration file | `--config PATH` | `EVA_CONFIG` | `~/.config/eva/config.json` on macOS/Linux |
-| Service URL | `--server-url URL` | `EVA_SERVER_URL` | `http://127.0.0.1:8765` |
+| Service URL | `--server-url URL` | `EVA_SERVER_URL` | `https://api.evatick.com` |
 | API key (optional) | `--api-key KEY` | `EVA_API_KEY` | Not set |
 
 Use environment variables for temporary overrides and secret injection in CI:
