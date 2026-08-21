@@ -1,0 +1,206 @@
+# EVA CLI
+
+[English](README.md) | [简体中文](README.zh-CN.md)
+
+[![CI](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+EVA CLI 是一个命令行客户端，通过版本化的 EVA HTTP API 发现金融标的并查询规范化市场数据，适合终端用户、自动化脚本和 AI Agent 调用。
+
+当前版本覆盖中国内地 A 股，以及由上海证券交易所、深圳证券交易所和中证指数发布的指数。
+
+<!--
+演示图预留位置：添加 docs/assets/eva-cli-demo.png 后，删除本段注释标记。
+建议内容：标的搜索 -> 标的解析 -> 行情柱查询。
+
+![EVA CLI 终端演示](docs/assets/eva-cli-demo.png)
+-->
+
+## 为什么选择 EVA CLI？
+
+- **统一且稳定的接口**：使用规范金融标的，不必依赖特定数据提供方的函数名和标识。
+- **便于自动化**：成功结果以紧凑 JSON 输出，错误以结构化 JSON 写入标准错误流。
+- **显式标的解析**：先搜索、检查并消除代码歧义，再请求市场数据。
+- **稳健的网络请求**：可配置总超时时间，并对服务或网络的瞬时故障进行重试。
+- **安全的文件导出**：支持 JSON、JSONL、CSV 和 Parquet，默认不会静默覆盖已有文件。
+- **轻量客户端**：默认仅依赖 Click，并使用 Python 标准库 HTTP 客户端。
+
+> [!IMPORTANT]
+> EVA CLI 仅包含客户端。市场数据由运行中的 [EVA 服务](https://github.com/xiaochaohit/evatick-server)提供；服务端及其 OpenAPI 契约在独立仓库中维护。
+
+## 快速开始
+
+### 环境要求
+
+- 64 位 CPython 3.11–3.14
+- 可访问的 EVA 服务
+
+### 从源码安装
+
+```shell
+git clone https://github.com/xiaochaohit/evatick-cli.git
+cd evatick-cli
+python -m pip install .
+eva version
+```
+
+如需导出 Parquet：
+
+```shell
+python -m pip install '.[parquet]'
+```
+
+### 连接 EVA
+
+客户端默认连接 `http://127.0.0.1:8765`。可以配置远程服务，并在需要时保存 API 密钥：
+
+```shell
+eva config set --base-url https://api.example.com --api-key 'eva_...'
+eva config show
+eva health
+```
+
+`eva config show` 会隐藏已保存的 API 密钥。在 macOS 和 Linux 上，EVA 还要求配置文件仅允许当前用户读取。
+
+### 完成第一次查询
+
+```shell
+# 按名称查找股票。
+eva instrument search --query 平安银行 --type equity
+
+# 将交易代码解析为唯一的规范金融标的。
+eva instrument resolve --query 000001 --type equity
+
+# 查询最新行情快照和日行情柱。
+eva stock quotes --symbol 000001
+eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
+```
+
+## 命令概览
+
+| 命令 | 用途 |
+| --- | --- |
+| `eva health` | 检查 EVA 服务健康状态 |
+| `eva version` | 查看 CLI、API 契约和 Python 版本 |
+| `eva config set` | 保存服务地址或 API 密钥 |
+| `eva config show` | 查看当前配置，密钥会被隐藏 |
+| `eva instrument list` | 使用可选条件列出规范金融标的 |
+| `eva instrument search` | 按名称、标识或别名搜索标的 |
+| `eva instrument resolve` | 将用户输入解析为规范金融标的 |
+| `eva instrument show` | 按 ID 查看规范金融标的 |
+| `eva stock quotes` | 查询最新 A 股行情快照 |
+| `eva stock bars` | 查询 A 股 OHLCV 行情柱 |
+| `eva index quotes` | 查询最新指数行情快照 |
+| `eva index bars` | 查询指数 OHLCV 行情柱 |
+| `eva index constituents` | 查询指定生效日期的指数成分 |
+
+运行 `eva COMMAND --help` 或 `eva GROUP COMMAND --help` 查看所有可用参数。
+
+## 使用示例
+
+### 发现标的
+
+```shell
+eva instrument list --type equity --venue XSHE --limit 20
+eva instrument search --query 000300 --type index
+eva instrument show --id cn:index:CSI:000300
+```
+
+### 查询市场数据
+
+```shell
+eva stock quotes --symbol 600000
+eva stock bars --symbol 000001 \
+  --interval 1d \
+  --start 2026-01-01 \
+  --end 2026-06-30 \
+  --adjustment forward
+
+eva index bars --symbol 000300 \
+  --interval 15m \
+  --start 2026-08-14 \
+  --end 2026-08-14
+eva index constituents --symbol 000300 --as-of 2026-08-15 --limit 20
+```
+
+行情柱支持 `1m`、`5m`、`15m`、`30m`、`60m`、`1d`、`1w` 和 `1mo` 周期。复权模式支持 `none`、`forward` 和 `backward`。
+
+### 导出结果
+
+序列结果可以导出为 JSON、JSONL、CSV 或 Parquet：
+
+```shell
+eva stock bars --symbol 000001 \
+  --start 2026-01-01 \
+  --output bars.csv \
+  --format csv
+```
+
+省略 `--format` 时，会根据已知的文件扩展名推断格式。使用 `--overwrite` 覆盖已有的普通文件，使用 `--limit` 仅保留前 N 条记录。CSV 要求记录字段一致且值为扁平结构；Parquet 需要安装可选依赖 `evatick[parquet]`。
+
+## 配置
+
+配置优先级明确且可预测：
+
+```text
+命令行参数 > 环境变量 > 配置文件 > 内置默认值
+```
+
+| 配置项 | 命令行参数 | 环境变量 | 默认值 |
+| --- | --- | --- | --- |
+| 配置文件 | `--config PATH` | `EVA_CONFIG` | macOS/Linux 上为 `~/.config/eva/config.json` |
+| 服务地址 | `--server-url URL` | `EVA_SERVER_URL` | `http://127.0.0.1:8765` |
+| API 密钥 | `--api-key KEY` | `EVA_API_KEY` | 未设置 |
+
+临时覆盖配置或在 CI 中注入密钥时，建议使用环境变量：
+
+```shell
+EVA_SERVER_URL=https://api.example.com \
+EVA_API_KEY="$EVA_CI_API_KEY" \
+eva health
+```
+
+请勿提交包含真实 API 密钥的配置文件。
+
+## 脚本调用与错误处理
+
+EVA 将机器可读数据与诊断信息分开：
+
+- 成功结果：紧凑 JSON 写入标准输出，退出码为 `0`；
+- 参数无效：结构化 JSON 写入标准错误流，退出码为 `2`；
+- 服务、配置或序列化失败：结构化 JSON 写入标准错误流，退出码为 `1`。
+
+错误包含稳定错误码、说明信息以及是否值得重试：
+
+```json
+{"code":"SERVER_UNAVAILABLE","message":"EVA service is unavailable","retryable":true}
+```
+
+因此可以安全地与 `jq` 等工具组合：
+
+```shell
+eva instrument search --query 平安银行 --type equity | jq '.[0].instrument_id'
+```
+
+## 开发
+
+```shell
+git clone https://github.com/xiaochaohit/evatick-cli.git
+cd evatick-cli
+python -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e '.[test,parquet]'
+python -m pytest -q
+python -m build
+```
+
+CI 在 Linux、macOS 和 Windows 上测试 Python 3.11–3.14。架构决策和兼容性规则记录在 [`docs/adr`](docs/adr) 中。
+
+欢迎贡献。重大行为或契约变更建议先创建 Issue 讨论；请保持改动聚焦，并为用户可见行为补充测试。
+
+## 许可证
+
+EVA CLI 基于 [MIT License](LICENSE) 发布，第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+市场数据仅供研究与参考，不构成投资建议。

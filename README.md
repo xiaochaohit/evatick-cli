@@ -1,28 +1,59 @@
 # EVA CLI
 
-`eva` 是 EVA 的命令行客户端，通过版本化 HTTP API 查询规范化的金融标的、行情快照、行情柱和指数成分数据。它适合终端用户、自动化脚本和 AI Agent 调用。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-当前版本支持中国内地 A 股，以及上交所、深交所和中证指数。
+[![CI](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 安装
+EVA CLI is a command-line client for discovering financial instruments and querying normalized market data through the versioned EVA HTTP API. It is designed for terminal users, automation scripts, and AI agents.
 
-需要 CPython 3.11 或更高版本：
+The current release covers mainland China A-shares and indices published by the Shanghai Stock Exchange, Shenzhen Stock Exchange, and China Securities Index.
+
+<!--
+Demo image placeholder: add docs/assets/eva-cli-demo.png, then remove this comment wrapper.
+Suggested content: instrument search -> instrument resolution -> bar query.
+
+![EVA CLI terminal demo](docs/assets/eva-cli-demo.png)
+-->
+
+## Why EVA CLI?
+
+- **One stable interface** — work with canonical instruments instead of provider-specific function names and identifiers.
+- **Automation-friendly output** — successful results are emitted as compact JSON; errors are structured JSON on standard error.
+- **Explicit instrument resolution** — search, inspect, and resolve ambiguous codes before requesting data.
+- **Resilient requests** — configure total timeouts and retries for transient service or network failures.
+- **Safe file exports** — export JSON, JSONL, CSV, or Parquet without silently overwriting existing files.
+- **Small client footprint** — the default installation depends only on Click and uses Python's standard-library HTTP client.
+
+> [!IMPORTANT]
+> EVA CLI is the client only. Market data is supplied by a running [EVA service](https://github.com/xiaochaohit/evatick-server); the service and its OpenAPI contract live in a separate repository.
+
+## Quick start
+
+### Requirements
+
+- 64-bit CPython 3.11–3.14
+- An accessible EVA service
+
+### Install from source
 
 ```shell
+git clone https://github.com/xiaochaohit/evatick-cli.git
+cd evatick-cli
 python -m pip install .
-eva --help
 eva version
 ```
 
-如需导出 Parquet：
+To enable Parquet exports:
 
 ```shell
-python -m pip install 'evatick[parquet]'
+python -m pip install '.[parquet]'
 ```
 
-## 连接服务
+### Connect to EVA
 
-默认连接 `http://127.0.0.1:8765`。可以将服务地址和 API 密钥保存到仅当前用户可读的配置文件：
+The client connects to `http://127.0.0.1:8765` by default. Configure a remote service and, when required, an API key:
 
 ```shell
 eva config set --base-url https://api.example.com --api-key 'eva_...'
@@ -30,36 +61,74 @@ eva config show
 eva health
 ```
 
-默认配置文件位于 `~/.config/eva/config.json`。也可以使用以下环境变量：
+`eva config show` masks the stored API key. On macOS and Linux, EVA also requires the configuration file to be readable only by its owner.
 
-- `EVA_CONFIG`：指定配置文件路径
-- `EVA_SERVER_URL`：临时覆盖服务地址
-- `EVA_API_KEY`：临时覆盖 API 密钥
-
-命令行参数优先于环境变量，环境变量优先于配置文件。
-
-## 常用命令
+### Make your first query
 
 ```shell
-eva health
-eva version
-
-eva instrument list
+# Find a stock by name.
 eva instrument search --query 平安银行 --type equity
-eva instrument resolve --query 000001 --type equity
-eva instrument show --id cn:equity:XSHE:000001
 
+# Resolve a trading code to one canonical instrument.
+eva instrument resolve --query 000001 --type equity
+
+# Query its latest quote and daily bars.
 eva stock quotes --symbol 000001
 eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
-
-eva index bars --symbol 000300 --interval 15m \
-  --start 2026-08-14 --end 2026-08-14
-eva index constituents --symbol 000300 --limit 20
 ```
 
-## 导出数据
+## Command overview
 
-列表命令支持 JSON、JSONL、CSV 和 Parquet：
+| Command | Purpose |
+| --- | --- |
+| `eva health` | Check EVA service health |
+| `eva version` | Show CLI, API contract, and Python versions |
+| `eva config set` | Save a service URL or API key |
+| `eva config show` | Show the active configuration with a masked key |
+| `eva instrument list` | List canonical instruments with optional filters |
+| `eva instrument search` | Search instruments by name, identifier, or alias |
+| `eva instrument resolve` | Resolve user input to a canonical instrument |
+| `eva instrument show` | Inspect a canonical instrument by ID |
+| `eva stock quotes` | Query the latest A-share quote |
+| `eva stock bars` | Query A-share OHLCV bars |
+| `eva index quotes` | Query the latest index quote |
+| `eva index bars` | Query index OHLCV bars |
+| `eva index constituents` | Query index constituents for an optional effective date |
+
+Run `eva COMMAND --help` or `eva GROUP COMMAND --help` for all supported options.
+
+## Usage examples
+
+### Discover instruments
+
+```shell
+eva instrument list --type equity --venue XSHE --limit 20
+eva instrument search --query 000300 --type index
+eva instrument show --id cn:index:CSI:000300
+```
+
+### Query market data
+
+```shell
+eva stock quotes --symbol 600000
+eva stock bars --symbol 000001 \
+  --interval 1d \
+  --start 2026-01-01 \
+  --end 2026-06-30 \
+  --adjustment forward
+
+eva index bars --symbol 000300 \
+  --interval 15m \
+  --start 2026-08-14 \
+  --end 2026-08-14
+eva index constituents --symbol 000300 --as-of 2026-08-15 --limit 20
+```
+
+Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and `1mo`. Adjustment modes are `none`, `forward`, and `backward`.
+
+### Export results
+
+Sequence results can be exported as JSON, JSONL, CSV, or Parquet:
 
 ```shell
 eva stock bars --symbol 000001 \
@@ -68,16 +137,70 @@ eva stock bars --symbol 000001 \
   --format csv
 ```
 
-使用 `--overwrite` 覆盖已有文件，使用 `--limit` 控制输出记录数。
+The format is inferred from a recognized file extension when `--format` is omitted. Use `--overwrite` to replace an existing regular file and `--limit` to keep only the first N records. CSV requires flat records with consistent fields; Parquet requires the optional `evatick[parquet]` dependency.
 
-## 开发
+## Configuration
+
+Configuration precedence is explicit and predictable:
+
+```text
+command-line option > environment variable > configuration file > built-in default
+```
+
+| Setting | Command-line option | Environment variable | Default |
+| --- | --- | --- | --- |
+| Configuration file | `--config PATH` | `EVA_CONFIG` | `~/.config/eva/config.json` on macOS/Linux |
+| Service URL | `--server-url URL` | `EVA_SERVER_URL` | `http://127.0.0.1:8765` |
+| API key | `--api-key KEY` | `EVA_API_KEY` | Not set |
+
+Use environment variables for temporary overrides and secret injection in CI:
 
 ```shell
+EVA_SERVER_URL=https://api.example.com \
+EVA_API_KEY="$EVA_CI_API_KEY" \
+eva health
+```
+
+Do not commit configuration files containing real API keys.
+
+## Scripting and errors
+
+EVA keeps machine-readable data separate from diagnostics:
+
+- successful results: compact JSON on standard output, exit code `0`;
+- invalid arguments: structured JSON on standard error, exit code `2`;
+- service, configuration, or serialization failures: structured JSON on standard error, exit code `1`.
+
+An error includes a stable code, a message, and whether retrying may succeed:
+
+```json
+{"code":"SERVER_UNAVAILABLE","message":"EVA service is unavailable","retryable":true}
+```
+
+This makes the CLI safe to compose with tools such as `jq`:
+
+```shell
+eva instrument search --query 平安银行 --type equity | jq '.[0].instrument_id'
+```
+
+## Development
+
+```shell
+git clone https://github.com/xiaochaohit/evatick-cli.git
+cd evatick-cli
+python -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -e '.[test,parquet]'
-python -m pytest
+python -m pytest -q
 python -m build
 ```
 
-服务端代码和 OpenAPI 契约由独立的 `evatick-server` 仓库维护。
+CI tests Python 3.11–3.14 across Linux, macOS, and Windows. Architectural decisions and compatibility rules are documented in [`docs/adr`](docs/adr).
 
-市场数据仅供研究与参考，不构成投资建议。
+Contributions are welcome. Please open an issue before proposing a major behavior or contract change, keep changes focused, and include tests for user-visible behavior.
+
+## License
+
+EVA CLI is available under the [MIT License](LICENSE). Third-party attributions are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Market data is provided for research and reference only and does not constitute investment advice.
