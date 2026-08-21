@@ -60,15 +60,18 @@ python -m pip install '.[parquet]'
 
 ### 连接 EVA
 
-客户端默认连接 `http://127.0.0.1:8765`。可以配置远程服务，并在需要时保存 API 密钥：
+客户端默认连接 `http://127.0.0.1:8765`。可以只配置远程服务地址：
 
 ```shell
-eva config set --base-url https://api.example.com --api-key 'eva_...'
+eva config set --base-url https://api.example.com
 eva config show
 eva health
 ```
 
-`eva config show` 会隐藏已保存的 API 密钥。在 macOS 和 Linux 上，EVA 还要求配置文件仅允许当前用户读取。
+API 密钥是可选项。服务端启用鉴权时，再通过 `eva config set --api-key 'eva_...'`
+保存密钥。未配置密钥时，客户端不发送 `Authorization` 请求头；已配置时，
+客户端会照常发送，因此开放权限的服务端可同时接受两种请求。`eva config show`
+会隐藏已保存的 API 密钥。在 macOS 和 Linux 上，EVA 还要求配置文件仅允许当前用户读取。
 
 ### 完成第一次查询
 
@@ -158,7 +161,7 @@ eva stock bars --symbol 000001 \
 | --- | --- | --- | --- |
 | 配置文件 | `--config PATH` | `EVA_CONFIG` | macOS/Linux 上为 `~/.config/eva/config.json` |
 | 服务地址 | `--server-url URL` | `EVA_SERVER_URL` | `http://127.0.0.1:8765` |
-| API 密钥 | `--api-key KEY` | `EVA_API_KEY` | 未设置 |
+| API 密钥（可选） | `--api-key KEY` | `EVA_API_KEY` | 未设置 |
 
 临时覆盖配置或在 CI 中注入密钥时，建议使用环境变量：
 

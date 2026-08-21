@@ -60,15 +60,20 @@ python -m pip install '.[parquet]'
 
 ### Connect to EVA
 
-The client connects to `http://127.0.0.1:8765` by default. Configure a remote service and, when required, an API key:
+The client connects to `http://127.0.0.1:8765` by default. You can configure only the remote service URL:
 
 ```shell
-eva config set --base-url https://api.example.com --api-key 'eva_...'
+eva config set --base-url https://api.example.com
 eva config show
 eva health
 ```
 
-`eva config show` masks the stored API key. On macOS and Linux, EVA also requires the configuration file to be readable only by its owner.
+The API key is optional. If the service requires authentication, save it with
+`eva config set --api-key 'eva_...'`. Without a configured key, the client omits the
+`Authorization` header. When a key is configured, the client sends it as usual, so an
+open-access service can accept requests with or without a key. `eva config show` masks
+the stored API key. On macOS and Linux, EVA also requires the configuration file to be
+readable only by its owner.
 
 ### Make your first query
 
@@ -158,7 +163,7 @@ command-line option > environment variable > configuration file > built-in defau
 | --- | --- | --- | --- |
 | Configuration file | `--config PATH` | `EVA_CONFIG` | `~/.config/eva/config.json` on macOS/Linux |
 | Service URL | `--server-url URL` | `EVA_SERVER_URL` | `http://127.0.0.1:8765` |
-| API key | `--api-key KEY` | `EVA_API_KEY` | Not set |
+| API key (optional) | `--api-key KEY` | `EVA_API_KEY` | Not set |
 
 Use environment variables for temporary overrides and secret injection in CI:
 

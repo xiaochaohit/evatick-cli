@@ -124,6 +124,22 @@ def test_health_and_instrument_discovery_use_the_server_contract() -> None:
     ]
 
 
+def test_api_key_is_optional_and_sent_only_when_configured() -> None:
+    with EvaServerFixture() as url:
+        without_api_key = run_cli(
+            "--server-url", url, "health",
+            environment_overrides={"EVA_API_KEY": ""},
+        )
+        with_api_key = run_cli(
+            "--server-url", url, "--api-key", "eva_test_secret", "health",
+            environment_overrides={"EVA_API_KEY": ""},
+        )
+
+    assert without_api_key.returncode == 0
+    assert with_api_key.returncode == 0
+    assert _EvaHandler.authorization_headers == [None, "Bearer eva_test_secret"]
+
+
 def test_unified_configuration_supplies_base_url_and_api_key(tmp_path: Path) -> None:
     configuration = tmp_path / "config.json"
     with EvaServerFixture() as url:
