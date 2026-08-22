@@ -27,7 +27,7 @@ def build_skill_package(output: Path) -> None:
     manifest = {
         "name": "@evatick/skill",
         "version": project_version(),
-        "description": "Codex Skill for using the EVA market data CLI",
+        "description": "Codex Skill for discovering instruments and querying financial data through the EVA Tick CLI",
         "license": "MIT",
         "repository": {
             "type": "git",
@@ -38,6 +38,16 @@ def build_skill_package(output: Path) -> None:
         "bin": {"eva": "bin/eva.js", "eva-skill": "bin/eva-skill.js"},
         "files": ["bin", "skill", "README.md", "LICENSE"],
         "engines": {"node": ">=18"},
+        "keywords": [
+            "eva-tick",
+            "codex",
+            "codex-skill",
+            "agent-skill",
+            "ai-agent",
+            "financial-data",
+            "market-data",
+            "automation",
+        ],
         "dependencies": {"@evatick/cli": project_version()},
         "publishConfig": {"access": "public"},
     }

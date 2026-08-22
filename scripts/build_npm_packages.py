@@ -50,12 +50,26 @@ def build_package(output: Path) -> None:
     manifest = common_manifest(
         "@evatick/cli",
         version,
-        "EVA market data command-line client for LLMs, agents, and automation",
+        "EVA Tick CLI for deterministic, machine-readable financial data queries by AI agents, LLMs, and automation",
     )
     manifest.update({
         "bin": {"eva": "bin/eva.js"},
         "files": ["bin", "lib", "README.md", "LICENSE"],
         "engines": {"node": ">=18"},
+        "keywords": [
+            "eva-tick",
+            "financial-data",
+            "market-data",
+            "ai-agent",
+            "llm",
+            "codex",
+            "automation",
+            "quantitative-finance",
+            "openapi",
+            "akshare",
+            "a-share",
+            "china-stock-market",
+        ],
     })
     write_manifest(output / "package.json", manifest)
 
