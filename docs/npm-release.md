@@ -110,8 +110,9 @@ LICENSE、第三方声明和第三方 license texts。不得包含配置文件�
 - environment：`npm`
 - allowed action：`npm publish`
 
-可以在 npm 网站配置，也可以在已交互登录且启用 2FA 的环境使用当前 npm CLI
-执行：
+可以在 npm 网站配置，也可以在已交互登录且启用 2FA 的环境使用 npm 11.19
+或更高版本执行。以下命令固定使用已验证的 11.19.0，避免旧 CLI 漏掉当前必填
+的 `allowed action`：
 
 ```shell
 for package_name in \
@@ -122,10 +123,11 @@ for package_name in \
   @evatick/cli \
   @evatick/skill
 do
-  npm trust github "$package_name" \
+  npx --yes npm@11.19.0 trust github "$package_name" \
     --repo xiaochaohit/evatick-cli \
     --file npm-release.yml \
     --env npm \
+    --allow-publish \
     --yes
 done
 ```
