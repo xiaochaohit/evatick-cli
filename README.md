@@ -40,8 +40,20 @@ EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP
 
 ### 环境要求
 
-- 64 位 CPython 3.11–3.14
+- npm 安装需要 Node.js 18 或更高版本；从源码安装需要 64 位 CPython 3.11–3.14
 - 可访问的 EVA 服务
+
+### 使用 npm 安装
+
+npm 会安装当前平台的原生可执行程序，不要求预装 Python：
+
+```shell
+npm install --global @evatick/cli
+eva version
+```
+
+也可以直接运行 `npx @evatick/cli health`。npm 发行版支持 JSON、JSONL 和 CSV
+导出；需要 Parquet 时请使用下方 Python 安装方式并安装 `parquet` 可选依赖。
 
 ### 从源码安装
 

@@ -10,3 +10,11 @@ development workflow and security rules.
 - Before every commit, inspect `git status` and the staged diff.
 - Never commit secrets or sensitive information, including API keys, access tokens, passwords, private keys, credentials, or populated environment files. Use environment variables and redacted example placeholders instead.
 - If sensitive information is found, stop it from being committed, remove it from the change, and tell the user if the exposed credential may need rotation.
+
+## npm releases
+
+Before building or publishing `@evatick/cli` or any platform package, read and
+follow `docs/npm-release.md` completely. It is the authoritative checklist for
+versioning, native builds, package inspection, publish order, authentication,
+verification, and partial-release recovery. Never publish only the launcher
+package, and never print or commit npm credentials.

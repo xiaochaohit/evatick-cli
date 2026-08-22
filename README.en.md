@@ -40,8 +40,22 @@ Suggested content: instrument search -> instrument resolution -> bar query.
 
 ### Requirements
 
-- 64-bit CPython 3.11–3.14
+- Node.js 18 or newer for npm installation, or 64-bit CPython 3.11–3.14 for a source installation
 - An accessible EVA service
+
+### Install with npm
+
+npm installs a native executable for the current platform; Python is not
+required:
+
+```shell
+npm install --global @evatick/cli
+eva version
+```
+
+You can also run `npx @evatick/cli health`. The npm distribution supports JSON,
+JSONL, and CSV exports. For Parquet, use the Python installation below with the
+`parquet` optional dependency.
 
 ### Install from source
 
