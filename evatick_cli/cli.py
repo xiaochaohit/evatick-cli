@@ -190,16 +190,17 @@ def instrument_list_command(
     **options: Any,
 ) -> None:
     limit = options["limit"] or 100
+    query_string = _query({
+        "instrument_type": instrument_type,
+        "venue": venue,
+        "publisher": publisher,
+        "capability": capability,
+        "cursor": cursor,
+        "limit": min(limit, 1000),
+    })
     response = _client(options["timeout"], options["retries"]).request(
         "GET",
-        f"/v1/instruments?{_query({
-            'instrument_type': instrument_type,
-            'venue': venue,
-            'publisher': publisher,
-            'capability': capability,
-            'cursor': cursor,
-            'limit': min(limit, 1000),
-        })}",
+        f"/v1/instruments?{query_string}",
     )
     _emit(
         {"items": response.get("data", []), "next_cursor": response.get("page", {}).get("next_cursor")},
@@ -226,16 +227,17 @@ def instrument_search_command(
     **options: Any,
 ) -> None:
     limit = min(options["limit"] or 20, 200)
+    query_string = _query({
+        "q": query,
+        "instrument_type": instrument_type,
+        "venue": venue,
+        "publisher": publisher,
+        "capability": capability,
+        "limit": limit,
+    })
     response = _client(options["timeout"], options["retries"]).request(
         "GET",
-        f"/v1/instrument-search?{_query({
-            'q': query,
-            'instrument_type': instrument_type,
-            'venue': venue,
-            'publisher': publisher,
-            'capability': capability,
-            'limit': limit,
-        })}",
+        f"/v1/instrument-search?{query_string}",
     )
     _emit(
         response.get("data", []),
@@ -321,14 +323,15 @@ def bars_command(instrument_type: str) -> Callable[..., None]:
     ) -> None:
         client = _client(options["timeout"], options["retries"])
         instrument_id = _resolve(client, symbol, instrument_type, "bars")
+        query_string = _query({
+            "interval": interval,
+            "start": start,
+            "end": end,
+            "adjustment": adjustment,
+        })
         response = client.request(
             "GET",
-            f"/v1/instruments/{quote(instrument_id, safe='')}/bars?{_query({
-                'interval': interval,
-                'start': start,
-                'end': end,
-                'adjustment': adjustment,
-            })}",
+            f"/v1/instruments/{quote(instrument_id, safe='')}/bars?{query_string}",
         )
         _emit(
             response.get("data", []),
