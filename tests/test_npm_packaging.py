@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import stat
 from pathlib import Path
 
@@ -33,7 +34,8 @@ def test_npm_packages_are_generated_from_the_python_project_version(tmp_path: Pa
         assert manifest["cpu"] == [metadata["cpu"]]
         executable = package / "bin" / str(metadata["executable"])
         assert executable.is_file()
-        assert executable.stat().st_mode & stat.S_IXUSR
+        if os.name != "nt":
+            assert executable.stat().st_mode & stat.S_IXUSR
         assert (package / "licenses" / "CPYTHON.txt").is_file()
         assert (package / "licenses" / "CLICK.txt").is_file()
         assert (package / "licenses" / "PYINSTALLER.txt").is_file()
