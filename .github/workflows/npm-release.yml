@@ -101,6 +101,15 @@ jobs:
         with:
           name: npm-packages
           path: dist/npm
+      - name: Restore executable permissions lost by artifact transfer
+        run: |
+          chmod +x \
+            dist/npm/cli-darwin-arm64/bin/eva \
+            dist/npm/cli-darwin-x64/bin/eva \
+            dist/npm/cli-linux-x64/bin/eva \
+            dist/npm/cli/bin/eva.js \
+            dist/npm/skill/bin/eva.js \
+            dist/npm/skill/bin/eva-skill.js
       - name: Publish native platform packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

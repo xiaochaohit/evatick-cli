@@ -25,9 +25,9 @@ def test_skill_package_installs_and_updates_with_a_backup(tmp_path: Path) -> Non
     build_skill_package(package)
     manifest = json.loads((package / "package.json").read_text())
     assert manifest["name"] == "@evatick/skill"
-    assert manifest["version"] == "0.3.1"
+    assert manifest["version"] == "0.3.2"
     assert manifest["bin"] == {"eva": "bin/eva.js", "eva-skill": "bin/eva-skill.js"}
-    assert manifest["dependencies"] == {"@evatick/cli": "0.3.1"}
+    assert manifest["dependencies"] == {"@evatick/cli": "0.3.2"}
 
     codex_home = tmp_path / "codex"
     installed = run_installer(package, codex_home, "install")

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import stat
 from pathlib import Path
 
 from scripts.build_npm_packages import TARGETS, build_packages
@@ -19,10 +20,10 @@ def test_npm_packages_are_generated_from_the_python_project_version(tmp_path: Pa
 
     main = json.loads((output / "cli" / "package.json").read_text())
     assert main["name"] == "@evatick/cli"
-    assert main["version"] == "0.3.1"
+    assert main["version"] == "0.3.2"
     assert main["bin"] == {"eva": "bin/eva.js"}
     assert main["optionalDependencies"] == {
-        f"@evatick/cli-{target}": "0.3.1" for target in TARGETS
+        f"@evatick/cli-{target}": "0.3.2" for target in TARGETS
     }
 
     for target, metadata in TARGETS.items():
@@ -30,7 +31,9 @@ def test_npm_packages_are_generated_from_the_python_project_version(tmp_path: Pa
         manifest = json.loads((package / "package.json").read_text())
         assert manifest["os"] == [metadata["os"]]
         assert manifest["cpu"] == [metadata["cpu"]]
-        assert (package / "bin" / str(metadata["executable"])).is_file()
+        executable = package / "bin" / str(metadata["executable"])
+        assert executable.is_file()
+        assert executable.stat().st_mode & stat.S_IXUSR
         assert (package / "licenses" / "CPYTHON.txt").is_file()
         assert (package / "licenses" / "CLICK.txt").is_file()
         assert (package / "licenses" / "PYINSTALLER.txt").is_file()

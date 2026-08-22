@@ -69,12 +69,20 @@ python scripts/build_npm_skill_package.py --output dist/npm/skill
 for package_dir in dist/npm/cli-* dist/npm/cli dist/npm/skill; do
   npm pack --dry-run "$package_dir"
 done
+
+test -x dist/npm/cli-darwin-arm64/bin/eva
+test -x dist/npm/cli-darwin-x64/bin/eva
+test -x dist/npm/cli-linux-x64/bin/eva
 ```
 
 逐个确认 `npm pack --dry-run` 只包含预期的 executable、manifest、README、
 LICENSE、第三方声明和第三方 license texts。不得包含配置文件、API key、
 `.npmrc`、源码工作区、测试数据或其他凭据。确认四个平台 manifest 的
 `os`/`cpu` 正确，所有 package 的版本与项目版本完全一致。
+
+GitHub Actions artifact 传递不保留 executable bit。`publish` job 必须在
+`npm publish` 前对三个 Unix executable 和 JavaScript launcher 重新执行
+`chmod +x`；不得删除 `.github/workflows/npm-release.yml` 中的恢复步骤。
 
 ## 首次发布
 
