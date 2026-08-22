@@ -5,6 +5,8 @@
 **为大模型、AI Agent 和自动化提供更易理解的金融数据。**
 
 [![CI](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml)
+[![npm CLI](https://img.shields.io/npm/v/@evatick/cli?label=npm%20CLI&logo=npm)](https://www.npmjs.com/package/@evatick/cli)
+[![npm Skill](https://img.shields.io/npm/v/@evatick/skill?label=npm%20Skill&logo=npm)](https://www.npmjs.com/package/@evatick/skill)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
@@ -38,34 +40,43 @@ EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP
 
 ## 快速开始
 
-### 环境要求
+### 推荐：使用 npm 安装
 
-- npm 安装需要 Node.js 18 或更高版本；从源码安装需要 64 位 CPython 3.11–3.14
-- 可访问的 EVA 服务
+普通用户推荐使用 npm。它会安装当前平台的原生可执行程序，不要求预装或配置
+Python。请选择与你的使用场景对应的安装方式：
 
-### 使用 npm 安装
+| 使用场景 | 安装内容 | 安装命令 |
+| --- | --- | --- |
+| 在终端、脚本或其他 Agent 中使用 EVA | 仅 CLI | `npm install --global @evatick/cli` |
+| 在 Codex 中使用 EVA | Skill 和匹配版本的 CLI | `npm install --global @evatick/skill` |
 
-npm 会安装当前平台的原生可执行程序，不要求预装 Python：
+只需要 CLI：
 
 ```shell
 npm install --global @evatick/cli
 eva version
 ```
 
-也可以直接运行 `npx @evatick/cli health`。npm 发行版支持 JSON、JSONL 和 CSV
-导出；需要 Parquet 时请使用下方 Python 安装方式并安装 `parquet` 可选依赖。
-
-如需让 Codex 自动发现并正确使用 EVA，可以安装 EVA Skill。Skill 包会同时安装
-匹配版本的 CLI：
+在 Codex 中使用时，安装 Skill。`@evatick/skill` 会自动安装匹配版本的 CLI，
+无需再单独安装 `@evatick/cli`：
 
 ```shell
 npm install --global @evatick/skill
 eva-skill install
+eva version
 ```
 
-安装或更新 Skill 后请重启 Codex。
+安装或更新 Skill 后请重启 Codex。可以运行 `eva-skill status` 检查 Skill 是否已
+安装。临时使用 CLI 时，也可以直接运行 `npx @evatick/cli health`。
 
-### 从源码安装
+> [!NOTE]
+> npm 安装需要 Node.js 18 或更高版本，并需要能够访问 EVA 服务。npm 发行版支持
+> JSON、JSONL 和 CSV 导出；需要 Parquet 时，请使用下方的 Python 开发者安装方式。
+
+### 开发者：使用 Python 从源码安装
+
+以下方式面向需要参与开发、调试源码或使用 Parquet 可选依赖的开发者。普通用户
+请优先使用上方的 npm 安装方式。源码安装需要 64 位 CPython 3.11–3.14。
 
 ```shell
 git clone https://github.com/xiaochaohit/evatick-cli.git

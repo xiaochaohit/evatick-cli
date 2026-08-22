@@ -5,6 +5,8 @@
 **LLM-ready financial data for AI agents and automation.**
 
 [![CI](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaochaohit/evatick-cli/actions/workflows/ci.yml)
+[![npm CLI](https://img.shields.io/npm/v/@evatick/cli?label=npm%20CLI&logo=npm)](https://www.npmjs.com/package/@evatick/cli)
+[![npm Skill](https://img.shields.io/npm/v/@evatick/skill?label=npm%20Skill&logo=npm)](https://www.npmjs.com/package/@evatick/skill)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
@@ -38,36 +40,47 @@ Suggested content: instrument search -> instrument resolution -> bar query.
 
 ## Quick start
 
-### Requirements
+### Recommended: install with npm
 
-- Node.js 18 or newer for npm installation, or 64-bit CPython 3.11–3.14 for a source installation
-- An accessible EVA service
+For most users, npm is the recommended installation method. It installs a native
+executable for the current platform, so Python does not need to be installed or
+configured. Choose the package that matches your use case:
 
-### Install with npm
+| Use case | What gets installed | Command |
+| --- | --- | --- |
+| Use EVA in a terminal, script, or another agent | CLI only | `npm install --global @evatick/cli` |
+| Use EVA in Codex | Skill and the matching CLI | `npm install --global @evatick/skill` |
 
-npm installs a native executable for the current platform; Python is not
-required:
+For the CLI only:
 
 ```shell
 npm install --global @evatick/cli
 eva version
 ```
 
-You can also run `npx @evatick/cli health`. The npm distribution supports JSON,
-JSONL, and CSV exports. For Parquet, use the Python installation below with the
-`parquet` optional dependency.
-
-To let Codex discover and use EVA correctly, install the EVA Skill. The Skill
-package also installs the matching CLI version:
+For Codex, install the Skill. `@evatick/skill` automatically installs the matching
+CLI version, so you do not need to install `@evatick/cli` separately:
 
 ```shell
 npm install --global @evatick/skill
 eva-skill install
+eva version
 ```
 
-Restart Codex after installing or updating the Skill.
+Restart Codex after installing or updating the Skill. Run `eva-skill status` to
+check the installation. For temporary CLI use, you can also run
+`npx @evatick/cli health`.
 
-### Install from source
+> [!NOTE]
+> npm installation requires Node.js 18 or newer and access to an EVA service. The
+> npm distribution supports JSON, JSONL, and CSV exports. For Parquet, use the
+> Python developer installation below.
+
+### Developers: install from Python source
+
+This path is intended for contributors, source-level debugging, or users who need
+the optional Parquet dependency. Most users should choose npm above. A source
+installation requires 64-bit CPython 3.11–3.14.
 
 ```shell
 git clone https://github.com/xiaochaohit/evatick-cli.git
