@@ -102,7 +102,7 @@ def test_node_cli_matches_server_paths_and_authentication(node_cli: Path) -> Non
         bars = run_node(
             node_cli, "--server-url", url, "stock", "bars", "--symbol", "000001",
             "--interval", "5m", "--start", "2026-08-01", "--end", "2026-08-15",
-            "--limit", "1",
+            "--adjustment", "forward", "--as-of", "2026-08-15", "--limit", "1",
         )
 
     assert json.loads(health.stdout) == {"status": "ok", "providers": 1}
@@ -118,7 +118,7 @@ def test_node_cli_matches_server_paths_and_authentication(node_cli: Path) -> Non
     }) in _EvaHandler.requests
     assert ("GET", (
         "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?"
-        "interval=5m&start=2026-08-01&end=2026-08-15&adjustment=none"
+        "interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15"
     ), None) in _EvaHandler.requests
 
 

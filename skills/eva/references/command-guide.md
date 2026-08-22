@@ -32,7 +32,7 @@ eva instrument resolve --query TEXT [--type equity|index]
 eva instrument show --id CANONICAL_ID
 
 eva stock quotes --symbol SYMBOL_OR_ID
-eva stock bars --symbol SYMBOL_OR_ID [--interval INTERVAL] [--start DATE] [--end DATE]
+eva stock bars --symbol SYMBOL_OR_ID [--interval INTERVAL] [--start DATE] [--end DATE] [--adjustment none|forward|backward] [--as-of DATE]
 
 eva index quotes --symbol SYMBOL_OR_ID
 eva index bars --symbol SYMBOL_OR_ID [--interval INTERVAL] [--start DATE] [--end DATE]
@@ -40,7 +40,8 @@ eva index constituents --symbol SYMBOL_OR_ID [--as-of DATE]
 ```
 
 Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and
-`1mo`. Inspect leaf help for context and adjustment options.
+`1mo`. Stock bars can be forward- or backward-adjusted. `--as-of` selects the
+forward-adjustment anchor date; ordinary indices only support unadjusted bars.
 
 ## Results and files
 

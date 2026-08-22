@@ -313,6 +313,7 @@ def bars_command(instrument_type: str) -> Callable[..., None]:
     @click.option("--start")
     @click.option("--end")
     @click.option("--adjustment", type=click.Choice(["none", "forward", "backward"]), default="none")
+    @click.option("--as-of")
     @data_options
     def command(
         symbol: str,
@@ -320,6 +321,7 @@ def bars_command(instrument_type: str) -> Callable[..., None]:
         start: str | None,
         end: str | None,
         adjustment: str,
+        as_of: str | None,
         **options: Any,
     ) -> None:
         client = _client(options["timeout"], options["retries"])
@@ -329,6 +331,7 @@ def bars_command(instrument_type: str) -> Callable[..., None]:
             "start": start,
             "end": end,
             "adjustment": adjustment,
+            "as_of": as_of,
         })
         response = client.request(
             "GET",

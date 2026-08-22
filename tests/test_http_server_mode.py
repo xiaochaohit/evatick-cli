@@ -177,7 +177,7 @@ def test_stock_commands_resolve_then_query_normalized_data() -> None:
         bars = run_cli(
             "--server-url", url, "stock", "bars", "--symbol", "000001",
             "--interval", "5m", "--start", "2026-08-01", "--end", "2026-08-15",
-            "--limit", "1",
+            "--adjustment", "forward", "--as-of", "2026-08-15", "--limit", "1",
         )
 
     assert json.loads(quote.stdout) == {"last": "11.11"}
@@ -185,7 +185,7 @@ def test_stock_commands_resolve_then_query_normalized_data() -> None:
     assert ("POST", "/v1/instrument-resolve", {
         "query": "000001", "context": {"instrument_type": "equity", "capability": "bars"},
     }) in _EvaHandler.requests
-    assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=none", None) in _EvaHandler.requests
+    assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15", None) in _EvaHandler.requests
 
 
 def test_index_constituents_and_file_export_use_shared_options(tmp_path: Path) -> None:
