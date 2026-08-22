@@ -55,6 +55,16 @@ eva version
 也可以直接运行 `npx @evatick/cli health`。npm 发行版支持 JSON、JSONL 和 CSV
 导出；需要 Parquet 时请使用下方 Python 安装方式并安装 `parquet` 可选依赖。
 
+如需让 Codex 自动发现并正确使用 EVA，可以安装 EVA Skill。Skill 包会同时安装
+匹配版本的 CLI：
+
+```shell
+npm install --global @evatick/skill
+eva-skill install
+```
+
+安装或更新 Skill 后请重启 Codex。
+
 ### 从源码安装
 
 ```shell

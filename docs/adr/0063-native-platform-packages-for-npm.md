@@ -12,6 +12,11 @@ x64 glibc, and Windows x64. Each native package contains a PyInstaller-built
 executable produced and smoke-tested on its target GitHub-hosted runner. The
 platform packages are published before the launcher package.
 
+EVA also publishes `@evatick/skill`, which contains the `eva` Codex Skill and
+depends on the exact matching `@evatick/cli` version. It provides an explicit
+`eva-skill install|update|status` command instead of a lifecycle script. An
+update preserves the previous Skill directory as a recoverable backup.
+
 The npm executables bundle CPython and Click so end users do not need Python.
 They exclude the optional PyArrow dependency; npm installations support JSON,
 JSONL, and CSV exports, while Parquet remains available from the Python
@@ -20,7 +25,8 @@ distribution.
 ## Consequences
 
 The Python implementation remains the single command-contract implementation,
-avoiding a second TypeScript CLI. Releases must build and publish five npm
+avoiding a second TypeScript CLI. Releases must build and publish six npm
 packages with one version, retain third-party notices in native packages, and
-follow `docs/npm-release.md`. A failed or partial publish is recovered with a
-new patch version because npm versions are immutable.
+follow `docs/npm-release.md`. The Skill source is maintained under `skills/eva`
+and validated before packaging. A failed or partial publish is recovered with
+a new patch version because npm versions are immutable.

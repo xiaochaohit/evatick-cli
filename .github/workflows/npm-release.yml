@@ -73,10 +73,11 @@ jobs:
           path: dist/native
           merge-multiple: true
       - run: python scripts/build_npm_packages.py --artifacts dist/native --output dist/npm
+      - run: python scripts/build_npm_skill_package.py --output dist/npm/skill
       - name: Inspect package tarballs
         run: |
           set -eu
-          for package_dir in dist/npm/cli-* dist/npm/cli; do
+          for package_dir in dist/npm/cli-* dist/npm/cli dist/npm/skill; do
             npm pack --dry-run "$package_dir"
           done
       - uses: actions/upload-artifact@v4
@@ -108,7 +109,11 @@ jobs:
           for package_dir in dist/npm/cli-*; do
             npm publish "$package_dir" --access public
           done
-      - name: Publish launcher package last
+      - name: Publish launcher after native packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish dist/npm/cli --access public
+      - name: Publish Codex Skill after the CLI
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish dist/npm/skill --access public

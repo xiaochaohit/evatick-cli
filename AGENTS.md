@@ -13,8 +13,9 @@ development workflow and security rules.
 
 ## npm releases
 
-Before building or publishing `@evatick/cli` or any platform package, read and
-follow `docs/npm-release.md` completely. It is the authoritative checklist for
-versioning, native builds, package inspection, publish order, authentication,
-verification, and partial-release recovery. Never publish only the launcher
-package, and never print or commit npm credentials.
+Before building or publishing `@evatick/cli`, `@evatick/skill`, or any platform
+package, read and follow `docs/npm-release.md` completely. It is the
+authoritative checklist for versioning, native builds, package inspection,
+publish order, authentication, verification, and partial-release recovery.
+Never publish only the launcher package, and never print or commit npm
+credentials.

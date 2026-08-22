@@ -57,6 +57,16 @@ You can also run `npx @evatick/cli health`. The npm distribution supports JSON,
 JSONL, and CSV exports. For Parquet, use the Python installation below with the
 `parquet` optional dependency.
 
+To let Codex discover and use EVA correctly, install the EVA Skill. The Skill
+package also installs the matching CLI version:
+
+```shell
+npm install --global @evatick/skill
+eva-skill install
+```
+
+Restart Codex after installing or updating the Skill.
+
 ### Install from source
 
 ```shell
