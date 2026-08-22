@@ -52,7 +52,7 @@ value to stdout.
 - `--format json|jsonl|csv|parquet`: explicitly select the file format.
 - `--overwrite`: replace an existing regular file only when authorized.
 - CSV requires consistent flat records. JSONL and Parquet require record lists.
-- Parquet requires the optional Python dependency `evatick[parquet]`; native npm CLI installations support JSON, JSONL, and CSV.
+- Parquet requires the optional Python dependency `evatick[parquet]`; Node.js npm CLI installations support JSON, JSONL, and CSV.
 
 Example:
 

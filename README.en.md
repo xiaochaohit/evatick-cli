@@ -33,7 +33,7 @@ Suggested content: instrument search -> instrument resolution -> bar query.
 - **Explicit instrument resolution** — search, inspect, and resolve ambiguous codes before requesting data.
 - **Resilient requests** — configure total timeouts and retries for transient service or network failures.
 - **Safe file exports** — export JSON, JSONL, CSV, or Parquet without silently overwriting existing files.
-- **Small client footprint** — the default installation depends only on Click and uses Python's standard-library HTTP client.
+- **Small client footprint** — the npm CLI uses only Node.js standard-library APIs; the Python distribution depends only on Click by default.
 
 > [!IMPORTANT]
 > EVA CLI is the client only. Market data is supplied by a running [EVA service](https://github.com/xiaochaohit/evatick-server); the service and its OpenAPI contract live in a separate repository.
@@ -42,9 +42,9 @@ Suggested content: instrument search -> instrument resolution -> bar query.
 
 ### Recommended: install with npm
 
-For most users, npm is the recommended installation method. It installs a native
-executable for the current platform, so Python does not need to be installed or
-configured. Choose the package that matches your use case:
+For most users, npm is the recommended installation method. It installs the pure
+Node.js CLI, so Python and platform-specific native executables are not required.
+Choose the package that matches your use case:
 
 | Use case | What gets installed | Command |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
 | Command | Purpose |
 | --- | --- |
 | `eva health` | Check EVA service health |
-| `eva version` | Show CLI, API contract, and Python versions |
+| `eva version` | Show CLI, API contract, and current CLI runtime versions |
 | `eva config set` | Save a service URL or API key |
 | `eva config show` | Show the active configuration with a masked key |
 | `eva instrument list` | List canonical instruments with optional filters |
@@ -244,7 +244,9 @@ python -m pytest -q
 python -m build
 ```
 
-CI tests Python 3.11–3.14 across Linux, macOS, and Windows. Architectural decisions and compatibility rules are documented in [`docs/adr`](docs/adr).
+CI tests Python 3.11–3.14 across Linux, macOS, and Windows, and validates the npm
+CLI on the minimum supported Node.js 18 runtime. Architectural decisions and
+compatibility rules are documented in [`docs/adr`](docs/adr).
 
 Contributions are welcome. Please open an issue before proposing a major behavior or contract change, keep changes focused, and include tests for user-visible behavior.
 

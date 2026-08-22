@@ -17,45 +17,7 @@ permissions:
   id-token: write
 
 jobs:
-  native:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: darwin-arm64
-            os: macos-15
-            executable: eva-darwin-arm64
-          - target: darwin-x64
-            os: macos-15-intel
-            executable: eva-darwin-x64
-          - target: linux-x64
-            os: ubuntu-22.04
-            executable: eva-linux-x64
-          - target: win32-x64
-            os: windows-2025
-            executable: eva-win32-x64.exe
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.13"
-      - run: python -m pip install ".[npm]"
-      - run: >-
-          python scripts/build_npm_executable.py
-          --target ${{ matrix.target }}
-          --output-dir dist/native
-      - name: Smoke test native executable
-        shell: bash
-        run: ./dist/native/${{ matrix.executable }} version
-      - uses: actions/upload-artifact@v4
-        with:
-          name: native-${{ matrix.target }}
-          path: dist/native/${{ matrix.executable }}
-          if-no-files-found: error
-
   package:
-    needs: native
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -67,17 +29,16 @@ jobs:
           node-version: "24"
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: native-*
-          path: dist/native
-          merge-multiple: true
-      - run: python scripts/build_npm_packages.py --artifacts dist/native --output dist/npm
+      - run: python scripts/build_npm_packages.py --output dist/npm/cli
       - run: python scripts/build_npm_skill_package.py --output dist/npm/skill
+      - name: Test Node CLI package
+        run: |
+          node dist/npm/cli/bin/eva.js version
+          node dist/npm/cli/bin/eva.js config show
       - name: Inspect package tarballs
         run: |
           set -eu
-          for package_dir in dist/npm/cli-* dist/npm/cli dist/npm/skill; do
+          for package_dir in dist/npm/cli dist/npm/skill; do
             npm pack --dry-run "$package_dir"
           done
       - uses: actions/upload-artifact@v4
@@ -104,21 +65,10 @@ jobs:
       - name: Restore executable permissions lost by artifact transfer
         run: |
           chmod +x \
-            dist/npm/cli-darwin-arm64/bin/eva \
-            dist/npm/cli-darwin-x64/bin/eva \
-            dist/npm/cli-linux-x64/bin/eva \
             dist/npm/cli/bin/eva.js \
             dist/npm/skill/bin/eva.js \
             dist/npm/skill/bin/eva-skill.js
-      - name: Publish native platform packages
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -eu
-          for package_dir in dist/npm/cli-*; do
-            npm publish "$package_dir" --access public
-          done
-      - name: Publish launcher after native packages
+      - name: Publish CLI
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish dist/npm/cli --access public

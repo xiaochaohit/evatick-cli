@@ -33,7 +33,7 @@ EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP
 - **显式标的解析**：先搜索、检查并消除代码歧义，再请求市场数据。
 - **稳健的网络请求**：可配置总超时时间，并对服务或网络的瞬时故障进行重试。
 - **安全的文件导出**：支持 JSON、JSONL、CSV 和 Parquet，默认不会静默覆盖已有文件。
-- **轻量客户端**：默认仅依赖 Click，并使用 Python 标准库 HTTP 客户端。
+- **轻量客户端**：npm CLI 仅使用 Node.js 标准库；Python 发行版默认仅依赖 Click。
 
 > [!IMPORTANT]
 > EVA CLI 仅包含客户端。市场数据由运行中的 [EVA 服务](https://github.com/xiaochaohit/evatick-server)提供；服务端及其 OpenAPI 契约在独立仓库中维护。
@@ -42,8 +42,8 @@ EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP
 
 ### 推荐：使用 npm 安装
 
-普通用户推荐使用 npm。它会安装当前平台的原生可执行程序，不要求预装或配置
-Python。请选择与你的使用场景对应的安装方式：
+普通用户推荐使用 npm。它会安装纯 Node.js CLI，不要求预装或配置 Python，也不
+下载平台相关原生程序。请选择与你的使用场景对应的安装方式：
 
 | 使用场景 | 安装内容 | 安装命令 |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
 | 命令 | 用途 |
 | --- | --- |
 | `eva health` | 检查 EVA 服务健康状态 |
-| `eva version` | 查看 CLI、API 契约和 Python 版本 |
+| `eva version` | 查看 CLI、API 契约和当前 CLI 运行时版本 |
 | `eva config set` | 保存服务地址或 API 密钥 |
 | `eva config show` | 查看当前配置，密钥会被隐藏 |
 | `eva instrument list` | 使用可选条件列出规范金融标的 |
@@ -238,7 +238,8 @@ python -m pytest -q
 python -m build
 ```
 
-CI 在 Linux、macOS 和 Windows 上测试 Python 3.11–3.14。架构决策和兼容性规则记录在 [`docs/adr`](docs/adr) 中。
+CI 在 Linux、macOS 和 Windows 上测试 Python 3.11–3.14，并以最低支持版本
+Node.js 18 验证 npm CLI。架构决策和兼容性规则记录在 [`docs/adr`](docs/adr) 中。
 
 欢迎贡献。重大行为或契约变更建议先创建 Issue 讨论；请保持改动聚焦，并为用户可见行为补充测试。
 

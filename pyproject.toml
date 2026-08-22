@@ -17,7 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 parquet = ["pyarrow>=18,<24"]
 test = ["pytest>=9,<10"]
-npm = ["pyinstaller==6.22.2", "PyYAML>=6,<7"]
+npm = ["PyYAML>=6,<7"]
 
 [project.scripts]
 eva = "evatick_cli.cli:main"

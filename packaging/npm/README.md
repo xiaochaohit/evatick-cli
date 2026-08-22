@@ -16,13 +16,11 @@ It can also be run without a global installation:
 npx @evatick/cli health
 ```
 
-The npm package installs a native executable for the current platform. Python is
-not required. Supported targets are macOS arm64/x64, Linux x64 (glibc), and
-Windows x64.
+The npm package is implemented in Node.js and has no runtime dependencies.
+Python and platform-specific native executables are not required.
 
 JSON, JSONL, and CSV exports are supported. Parquet export remains available in
-the Python distribution (`pip install 'evatick[parquet]'`) and is intentionally
-not bundled into the native npm executables.
+the Python distribution (`pip install 'evatick[parquet]'`).
 
 See the [EVA CLI repository](https://github.com/xiaochaohit/evatick-cli) for
 commands, configuration, source code, and license information.
