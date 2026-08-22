@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed on `feat/node-cli`; supersedes ADR 0063 only if this branch is merged.
+Accepted; supersedes ADR 0063 for npm releases.
 
 ## Context
 
