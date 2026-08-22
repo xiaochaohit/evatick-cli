@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -161,7 +162,8 @@ def test_unified_configuration_supplies_base_url_and_api_key(tmp_path: Path) -> 
         "base_url": url,
         "api_key": "********",
     }
-    assert configuration.stat().st_mode & 0o777 == 0o600
+    if os.name != "nt":
+        assert configuration.stat().st_mode & 0o777 == 0o600
     assert json.loads(configuration.read_text()) == {
         "schema": "eva.cli-config.v1",
         "base_url": url,

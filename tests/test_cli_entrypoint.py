@@ -23,6 +23,7 @@ def run_cli(
         env=environment,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
 
@@ -43,7 +44,7 @@ def test_version_reports_only_cli_and_server_contract_versions() -> None:
     assert result.returncode == 0
     assert result.stderr == ""
     assert json.loads(result.stdout) == {
-        "eva_cli": "0.3.0",
+        "eva_cli": "0.3.1",
         "eva_server_api": "v1",
         "python": platform.python_version(),
     }

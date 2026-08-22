@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import platform
+import sys
 from pathlib import Path
 from typing import Any, Callable, TypeVar
 from urllib.parse import quote, urlencode
@@ -382,6 +383,10 @@ def index_constituents_command(symbol: str, as_of: str | None, **options: Any) -
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
     try:
         cli.main(prog_name="eva", standalone_mode=False)
     except click.UsageError as error:

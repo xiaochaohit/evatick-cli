@@ -19,10 +19,10 @@ def test_npm_packages_are_generated_from_the_python_project_version(tmp_path: Pa
 
     main = json.loads((output / "cli" / "package.json").read_text())
     assert main["name"] == "@evatick/cli"
-    assert main["version"] == "0.3.0"
+    assert main["version"] == "0.3.1"
     assert main["bin"] == {"eva": "bin/eva.js"}
     assert main["optionalDependencies"] == {
-        f"@evatick/cli-{target}": "0.3.0" for target in TARGETS
+        f"@evatick/cli-{target}": "0.3.1" for target in TARGETS
     }
 
     for target, metadata in TARGETS.items():
