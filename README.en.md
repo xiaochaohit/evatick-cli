@@ -18,12 +18,9 @@ EVA CLI gives large language models a stable command-line interface for discover
 
 The current release covers mainland China A-shares and indices published by the Shanghai Stock Exchange, Shenzhen Stock Exchange, and China Securities Index.
 
-<!--
-Demo image placeholder: add docs/assets/eva-cli-demo.png, then remove this comment wrapper.
-Suggested content: instrument search -> instrument resolution -> bar query.
+![Codex queries Ping An Bank market data through EVA Tick](docs/assets/eva-tick-codex-demo.gif)
 
-![EVA CLI terminal demo](docs/assets/eva-cli-demo.png)
--->
+*Codex selects the EVA commands from a natural-language request, resolves the canonical instrument, and queries bars. Commands and values were verified against a local EVA Tick service; the service address and credentials are hidden.*
 
 ## Why EVA CLI?
 

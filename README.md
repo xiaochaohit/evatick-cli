@@ -18,12 +18,9 @@ EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP
 
 当前版本覆盖中国内地 A 股，以及由上海证券交易所、深圳证券交易所和中证指数发布的指数。
 
-<!--
-演示图预留位置：添加 docs/assets/eva-cli-demo.png 后，删除本段注释标记。
-建议内容：标的搜索 -> 标的解析 -> 行情柱查询。
+![Codex 通过 EVA Tick 查询平安银行行情](docs/assets/eva-tick-codex-demo.gif)
 
-![EVA CLI 终端演示](docs/assets/eva-cli-demo.png)
--->
+*Codex 根据自然语言自动选择 EVA 命令、解析规范金融标的并查询行情柱。命令与数值来自本地 EVA Tick 服务实测；服务地址和凭据已隐藏。*
 
 ## 为什么选择 EVA CLI？
 
