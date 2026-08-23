@@ -180,15 +180,22 @@ def test_stock_commands_resolve_then_query_normalized_data() -> None:
         bars = run_cli(
             "--server-url", url, "stock", "bars", "--symbol", "000001",
             "--interval", "5m", "--start", "2026-08-01", "--end", "2026-08-15",
-            "--adjustment", "forward", "--as-of", "2026-08-15", "--limit", "1",
+            "--as-of", "2026-08-15", "--limit", "1",
+        )
+        raw_bars = run_cli(
+            "--server-url", url, "stock", "bars", "--symbol", "000001",
+            "--interval", "1d", "--start", "2026-08-14", "--end", "2026-08-15",
+            "--adjustment", "none", "--limit", "1",
         )
 
     assert json.loads(quote.stdout) == {"last": "11.11"}
     assert json.loads(bars.stdout) == [{"trading_date": "2026-08-14", "close": "11.11"}]
+    assert raw_bars.returncode == 0
     assert ("POST", "/v1/instrument-resolve", {
         "query": "000001", "context": {"instrument_type": "equity", "capability": "bars"},
     }) in _EvaHandler.requests
     assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15", None) in _EvaHandler.requests
+    assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=1d&start=2026-08-14&end=2026-08-15&adjustment=none", None) in _EvaHandler.requests
 
 
 def test_canonical_instrument_id_skips_redundant_resolution() -> None:

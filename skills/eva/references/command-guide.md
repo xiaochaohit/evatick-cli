@@ -46,9 +46,11 @@ eva crypto bars --symbol SYMBOL_OR_ID --venue BINANCE|COINBASE [--interval INTER
 ```
 
 Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and
-`1mo`. Stock bars can be forward- or backward-adjusted. `--as-of` selects the
-forward-adjustment anchor date; indices and cryptocurrencies only support
-unadjusted bars. Coinbase supports `1m`, `5m`, `15m`, `60m`, and `1d`; Binance
+`1mo`. Stock bars use forward adjustment by default. Pass `--adjustment none`
+for raw prices or `--adjustment backward` for backward-adjusted prices.
+`--as-of` selects the forward-adjustment anchor date; indices and
+cryptocurrencies only support unadjusted bars. Coinbase supports `1m`, `5m`,
+`15m`, `60m`, and `1d`; Binance
 supports every listed interval. Cryptocurrency commands require an exchange
 venue and never fall back to the other exchange. Chinese futures use official
 CFFEX, SHFE, INE, and CZCE sources and support unadjusted daily bars.

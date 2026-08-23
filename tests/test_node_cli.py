@@ -69,6 +69,9 @@ def test_every_node_leaf_command_has_offline_help(node_cli: Path) -> None:
         assert result.stderr == ""
         assert "Options:" in result.stdout
 
+    stock_bars = run_node(node_cli, "stock", "bars", "--help")
+    assert "[default: forward]" in stock_bars.stdout
+
 
 def test_node_configuration_is_local_secure_and_masks_keys(
     node_cli: Path, tmp_path: Path,
@@ -104,7 +107,12 @@ def test_node_cli_matches_server_paths_and_authentication(node_cli: Path) -> Non
         bars = run_node(
             node_cli, "--server-url", url, "stock", "bars", "--symbol", "000001",
             "--interval", "5m", "--start", "2026-08-01", "--end", "2026-08-15",
-            "--adjustment", "forward", "--as-of", "2026-08-15", "--limit", "1",
+            "--as-of", "2026-08-15", "--limit", "1",
+        )
+        raw_bars = run_node(
+            node_cli, "--server-url", url, "stock", "bars", "--symbol", "000001",
+            "--interval", "1d", "--start", "2026-08-14", "--end", "2026-08-15",
+            "--adjustment", "none", "--limit", "1",
         )
 
     assert json.loads(health.stdout) == {"status": "ok", "providers": 1}
@@ -113,6 +121,7 @@ def test_node_cli_matches_server_paths_and_authentication(node_cli: Path) -> Non
     assert json.loads(bars.stdout) == [
         {"trading_date": "2026-08-14", "close": "11.11"},
     ]
+    assert raw_bars.returncode == 0, raw_bars.stderr
     assert _EvaHandler.authorization_headers[0] == "Bearer eva_test_secret"
     assert ("POST", "/v1/instrument-resolve", {
         "query": "000001",
@@ -121,6 +130,10 @@ def test_node_cli_matches_server_paths_and_authentication(node_cli: Path) -> Non
     assert ("GET", (
         "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?"
         "interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15"
+    ), None) in _EvaHandler.requests
+    assert ("GET", (
+        "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?"
+        "interval=1d&start=2026-08-14&end=2026-08-15&adjustment=none"
     ), None) in _EvaHandler.requests
 
 

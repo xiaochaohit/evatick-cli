@@ -25,3 +25,11 @@ def test_every_first_server_command_has_offline_help() -> None:
         assert result.returncode == 0, (path, result.stderr)
         assert result.stderr == ""
         assert "Options:" in result.stdout
+
+
+def test_stock_bars_help_documents_forward_adjustment_default() -> None:
+    result = run_cli("stock", "bars", "--help")
+
+    assert result.returncode == 0
+    assert "--adjustment [none|forward|backward]" in result.stdout
+    assert "[default: forward]" in result.stdout

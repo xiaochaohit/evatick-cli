@@ -308,12 +308,19 @@ def quote_command(instrument_type: str) -> Callable[..., None]:
 
 
 def bars_command(instrument_type: str) -> Callable[..., None]:
+    default_adjustment = "forward" if instrument_type == "equity" else "none"
+
     @click.command("bars")
     @click.option("--symbol", required=True)
     @click.option("--interval", type=click.Choice(["1m", "5m", "15m", "30m", "60m", "1d", "1w", "1mo"]), default="1d")
     @click.option("--start")
     @click.option("--end")
-    @click.option("--adjustment", type=click.Choice(["none", "forward", "backward"]), default="none")
+    @click.option(
+        "--adjustment",
+        type=click.Choice(["none", "forward", "backward"]),
+        default=default_adjustment,
+        show_default=True,
+    )
     @click.option("--as-of")
     @data_options
     def command(

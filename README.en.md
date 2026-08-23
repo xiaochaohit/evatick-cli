@@ -169,8 +169,7 @@ eva stock quotes --symbol 600000
 eva stock bars --symbol 000001 \
   --interval 1d \
   --start 2026-01-01 \
-  --end 2026-06-30 \
-  --adjustment forward
+  --end 2026-06-30
 
 eva index bars --symbol 000300 \
   --interval 15m \
@@ -189,7 +188,7 @@ eva crypto bars --symbol BTC-USD --venue COINBASE \
   --end 2026-08-15
 ```
 
-Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and `1mo`. Coinbase supports `1m`, `5m`, `15m`, `60m`, and `1d`. Crypto commands require `--venue BINANCE` or `--venue COINBASE` and only query that exchange. Price adjustment applies to equities only.
+Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and `1mo`. Coinbase supports `1m`, `5m`, `15m`, `60m`, and `1d`. Crypto commands require `--venue BINANCE` or `--venue COINBASE` and only query that exchange. Stock bars use forward adjustment by default; pass `--adjustment none` for raw prices or `--adjustment backward` for backward-adjusted prices. Price adjustment applies to equities only.
 
 ### Export results
 

@@ -161,8 +161,7 @@ eva stock quotes --symbol 600000
 eva stock bars --symbol 000001 \
   --interval 1d \
   --start 2026-01-01 \
-  --end 2026-06-30 \
-  --adjustment forward
+  --end 2026-06-30
 
 eva index bars --symbol 000300 \
   --interval 15m \
@@ -181,7 +180,7 @@ eva crypto bars --symbol BTC-USD --venue COINBASE \
   --end 2026-08-15
 ```
 
-行情柱支持 `1m`、`5m`、`15m`、`30m`、`60m`、`1d`、`1w` 和 `1mo` 周期。Coinbase 支持其中的 `1m`、`5m`、`15m`、`60m` 和 `1d`。加密货币命令必须传入 `--venue BINANCE` 或 `--venue COINBASE`，且只查询该交易所；复权模式仅适用于股票。
+行情柱支持 `1m`、`5m`、`15m`、`30m`、`60m`、`1d`、`1w` 和 `1mo` 周期。Coinbase 支持其中的 `1m`、`5m`、`15m`、`60m` 和 `1d`。加密货币命令必须传入 `--venue BINANCE` 或 `--venue COINBASE`，且只查询该交易所。股票行情柱默认使用前复权；传入 `--adjustment none` 可获取不复权价格，`--adjustment backward` 可获取后复权价格。复权模式仅适用于股票。
 
 ### 导出结果
 

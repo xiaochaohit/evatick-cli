@@ -35,7 +35,6 @@ eva stock bars --symbol cn:equity:XSHE:000001 \
   --interval 1d \
   --start 2026-08-18 \
   --end 2026-08-21 \
-  --adjustment forward \
   --limit 3
 ```
 
@@ -43,7 +42,8 @@ eva stock bars --symbol cn:equity:XSHE:000001 \
 
 - `eva instrument search` finds canonical financial instruments by name, code,
   or alias.
-- `eva stock bars` queries normalized OHLCV bars.
+- `eva stock bars` queries normalized OHLCV bars with forward adjustment by
+  default; pass `--adjustment none` for raw prices.
 - `eva index constituents` queries index constituent memberships.
 - `eva futures bars` queries official mainland China futures daily bars.
 - `eva crypto quotes` queries one explicitly selected cryptocurrency exchange.
