@@ -60,6 +60,7 @@ def test_every_node_leaf_command_has_offline_help(node_cli: Path) -> None:
         ("instrument", "resolve"), ("instrument", "show"),
         ("stock", "quotes"), ("stock", "bars"),
         ("index", "quotes"), ("index", "bars"), ("index", "constituents"),
+        ("futures", "quotes"), ("futures", "bars"),
         ("crypto", "quotes"), ("crypto", "bars"),
     ]
     for command_path in paths:
@@ -154,6 +155,36 @@ def test_node_crypto_commands_require_and_preserve_exchange_venue(node_cli: Path
             "instrument_type": "crypto", "capability": "bars", "venue": "COINBASE",
         },
     }) in _EvaHandler.requests
+
+
+def test_node_futures_commands_resolve_and_query_daily_exchange_data(node_cli: Path) -> None:
+    with EvaServerFixture() as url:
+        listing = run_node(
+            node_cli, "--server-url", url, "instrument", "list",
+            "--type", "future", "--limit", "1",
+        )
+        quote = run_node(
+            node_cli, "--server-url", url, "futures", "quotes", "--symbol", "IF2609",
+        )
+        bars = run_node(
+            node_cli, "--server-url", url, "futures", "bars", "--symbol", "IF2609",
+            "--interval", "1d", "--start", "2026-08-01", "--end", "2026-08-21",
+            "--limit", "1",
+        )
+
+    assert listing.returncode == 0, listing.stderr
+    assert json.loads(quote.stdout) == {"last": "11.11"}
+    assert json.loads(bars.stdout) == [
+        {"trading_date": "2026-08-14", "close": "11.11"},
+    ]
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "IF2609",
+        "context": {"instrument_type": "future", "capability": "quote"},
+    }) in _EvaHandler.requests
+    assert ("GET", (
+        "/v1/instruments/cn%3Afuture%3ACFFEX%3AIF2609/bars?"
+        "interval=1d&start=2026-08-01&end=2026-08-21&adjustment=none"
+    ), None) in _EvaHandler.requests
 
 
 def test_node_cli_covers_discovery_and_index_constituent_commands(node_cli: Path) -> None:
