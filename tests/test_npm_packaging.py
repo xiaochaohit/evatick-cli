@@ -15,7 +15,7 @@ def test_npm_package_is_dependency_free_node_cli(tmp_path: Path) -> None:
 
     manifest = json.loads((output / "package.json").read_text())
     assert manifest["name"] == "@evatick/cli"
-    assert manifest["version"] == "0.4.1"
+    assert manifest["version"] == "0.4.2"
     assert manifest["bin"] == {"eva": "bin/eva.js"}
     assert manifest["engines"] == {"node": ">=18"}
     assert manifest["description"].startswith("EVA Tick CLI")
@@ -35,7 +35,7 @@ def test_npm_package_is_dependency_free_node_cli(tmp_path: Path) -> None:
     )
     assert result.returncode == 0, result.stderr
     version = json.loads(result.stdout)
-    assert version["eva_cli"] == "0.4.1"
+    assert version["eva_cli"] == "0.4.2"
     assert version["eva_server_api"] == "v1"
     assert version["node"]
 
