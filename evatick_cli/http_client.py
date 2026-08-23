@@ -105,12 +105,19 @@ class EvaTickHttpClient:
                 ) from None
         raise AssertionError("HTTP retry loop exhausted")
 
-    def resolve(self, query: str, instrument_type: str, capability: str) -> str:
+    def resolve(
+        self,
+        query: str,
+        instrument_type: str,
+        capability: str,
+        venue: str | None = None,
+    ) -> str:
         response = self.request("POST", "/v1/instrument-resolve", {
             "query": query,
             "context": {
                 "instrument_type": instrument_type,
                 "capability": capability,
+                **({"venue": venue} if venue else {}),
             },
         })
         data = response.get("data", {})

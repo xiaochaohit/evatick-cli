@@ -16,6 +16,8 @@ def test_every_first_server_command_has_offline_help() -> None:
         ("index", "quotes"),
         ("index", "bars"),
         ("index", "constituents"),
+        ("crypto", "quotes"),
+        ("crypto", "bars"),
     ]
 
     for path in paths:

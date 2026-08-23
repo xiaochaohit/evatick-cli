@@ -26,6 +26,7 @@ Ask Codex:
 - “查询平安银行最近三个交易日的前复权日线。”
 - “检查 000001 是股票还是指数。”
 - “查询沪深 300 的指数成分并导出 CSV。”
+- “分别查询 Binance 和 Coinbase 的 BTC-USDT 行情，不要混用交易所。”
 
 The Skill helps Codex select and sequence the appropriate `eva` commands from a
 natural-language request.
@@ -52,9 +53,10 @@ routing, fallback, retries, normalization, and catalog persistence.
 - Does not invent unsupported commands, markets, or asset capabilities.
 - Treats market data as research and reference material, not investment advice.
 
-The current public service starts with mainland China A-shares and Chinese
-indices. Availability depends on the configured service and its enabled
-providers.
+The current service contract covers mainland China A-shares, Chinese indices,
+and exchange-scoped Binance and Coinbase cryptocurrency market data.
+Cryptocurrency commands require an explicit venue. Availability depends on the
+configured service and its enabled providers.
 
 ## Update
 

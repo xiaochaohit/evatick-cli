@@ -33,10 +33,14 @@ class _EvaHandler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length))
         self.requests.append(("POST", self.path, body))
         instrument_type = body.get("context", {}).get("instrument_type", "equity")
-        instrument_id = {
-            "index": "cn:index:CSI:000300",
-            "future": "cn:future:CFFEX:IF2609",
-        }.get(instrument_type, "cn:equity:XSHE:000001")
+        instrument_id = (
+            f"global:crypto:{body.get('context', {}).get('venue')}:BTC-USDT"
+            if instrument_type == "crypto"
+            else {
+                "index": "cn:index:CSI:000300",
+                "future": "cn:future:CFFEX:IF2609",
+            }.get(instrument_type, "cn:equity:XSHE:000001")
+        )
         self._send({
             "schema": "eva.instrument-resolution.v1",
             "data": {
@@ -202,6 +206,40 @@ def test_futures_commands_resolve_and_query_daily_exchange_data() -> None:
         },
     }) in _EvaHandler.requests
     assert ("GET", "/v1/instruments/cn%3Afuture%3ACFFEX%3AIF2609/bars?interval=1d&start=2026-08-01&end=2026-08-21&adjustment=none", None) in _EvaHandler.requests
+
+
+def test_crypto_commands_require_and_preserve_exchange_venue() -> None:
+    missing = run_cli("crypto", "quotes", "--symbol", "BTC-USDT")
+    with EvaServerFixture() as url:
+        quote = run_cli(
+            "--server-url", url, "crypto", "quotes",
+            "--symbol", "BTC-USDT", "--venue", "BINANCE",
+        )
+        bars = run_cli(
+            "--server-url", url, "crypto", "bars",
+            "--symbol", "BTC-USDT", "--venue", "COINBASE",
+            "--interval", "1m", "--limit", "1",
+        )
+
+    assert missing.returncode == 2
+    assert "--venue" in json.loads(missing.stderr)["message"]
+    assert json.loads(quote.stdout) == {"last": "11.11"}
+    assert json.loads(bars.stdout) == [
+        {"trading_date": "2026-08-14", "close": "11.11"},
+    ]
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "BTC-USDT",
+        "context": {
+            "instrument_type": "crypto", "capability": "quote", "venue": "BINANCE",
+        },
+    }) in _EvaHandler.requests
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "BTC-USDT",
+        "context": {
+            "instrument_type": "crypto", "capability": "bars", "venue": "COINBASE",
+        },
+    }) in _EvaHandler.requests
+    assert ("GET", "/v1/instruments/global%3Acrypto%3ACOINBASE%3ABTC-USDT/bars?interval=1m&adjustment=none", None) in _EvaHandler.requests
 
 
 def test_index_constituents_and_file_export_use_shared_options(tmp_path: Path) -> None:

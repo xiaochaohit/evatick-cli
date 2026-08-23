@@ -31,7 +31,7 @@ class EvaTickRoot(click.Group):
 
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         formatter.write("NAME\n    eva\n\n")
-        formatter.write("PURPOSE\n    通过 EVA 查询股票、指数和中国期货数据。\n\n")
+        formatter.write("PURPOSE\n    通过 EVA 查询股票、指数、中国期货和交易所加密货币数据。\n\n")
         formatter.write("USAGE\n    eva [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]\n\n")
         formatter.write("OPTIONS\n    --config PATH\n    --server-url URL\n    --api-key KEY\n\n")
         formatter.write("COMMANDS\n")
@@ -89,8 +89,9 @@ def _resolve(
     symbol: str,
     instrument_type: str,
     capability: str,
+    venue: str | None = None,
 ) -> str:
-    return client.resolve(symbol, instrument_type, capability)
+    return client.resolve(symbol, instrument_type, capability, venue)
 
 
 @click.group(cls=EvaTickRoot)
@@ -176,7 +177,7 @@ def instrument_group() -> None:
 
 
 @instrument_group.command("list")
-@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future"]))
+@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future", "crypto"]))
 @click.option("--venue")
 @click.option("--publisher")
 @click.option("--capability", type=click.Choice(["quote", "bars", "constituents"]))
@@ -214,7 +215,7 @@ def instrument_list_command(
 
 @instrument_group.command("search")
 @click.option("--query", required=True)
-@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future"]))
+@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future", "crypto"]))
 @click.option("--venue")
 @click.option("--publisher")
 @click.option("--capability", type=click.Choice(["quote", "bars", "constituents"]))
@@ -251,7 +252,7 @@ def instrument_search_command(
 
 @instrument_group.command("resolve")
 @click.option("--query", required=True)
-@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future"]))
+@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future", "crypto"]))
 @click.option("--venue")
 @click.option("--publisher")
 @click.option("--capability", type=click.Choice(["quote", "bars", "constituents"]))
@@ -372,6 +373,74 @@ def futures_group() -> None:
 
 futures_group.add_command(quote_command("future"))
 futures_group.add_command(bars_command("future"))
+
+
+@cli.group("crypto")
+def crypto_group() -> None:
+    """Query exchange-scoped cryptocurrency market data."""
+
+
+@crypto_group.command("quotes")
+@click.option("--symbol", required=True)
+@click.option(
+    "--venue",
+    required=True,
+    type=click.Choice(["BINANCE", "COINBASE"], case_sensitive=False),
+)
+@click.option("--timeout", type=click.FloatRange(min=0.1), default=120.0)
+@click.option("--retries", type=click.IntRange(min=0), default=2)
+def crypto_quotes_command(
+    symbol: str,
+    venue: str,
+    timeout: float,
+    retries: int,
+) -> None:
+    client = _client(timeout, retries)
+    instrument_id = _resolve(client, symbol, "crypto", "quote", venue.upper())
+    response = client.request(
+        "GET", f"/v1/instruments/{quote(instrument_id, safe='')}/quote"
+    )
+    click.echo(dumps(response.get("data", {})))
+
+
+@crypto_group.command("bars")
+@click.option("--symbol", required=True)
+@click.option(
+    "--venue",
+    required=True,
+    type=click.Choice(["BINANCE", "COINBASE"], case_sensitive=False),
+)
+@click.option("--interval", type=click.Choice(["1m", "5m", "15m", "30m", "60m", "1d", "1w", "1mo"]), default="1d")
+@click.option("--start")
+@click.option("--end")
+@data_options
+def crypto_bars_command(
+    symbol: str,
+    venue: str,
+    interval: str,
+    start: str | None,
+    end: str | None,
+    **options: Any,
+) -> None:
+    client = _client(options["timeout"], options["retries"])
+    instrument_id = _resolve(client, symbol, "crypto", "bars", venue.upper())
+    query_string = _query({
+        "interval": interval,
+        "start": start,
+        "end": end,
+        "adjustment": "none",
+    })
+    response = client.request(
+        "GET",
+        f"/v1/instruments/{quote(instrument_id, safe='')}/bars?{query_string}",
+    )
+    _emit(
+        response.get("data", []),
+        limit=options["limit"],
+        output=options["output"],
+        output_format=options["output_format"],
+        overwrite=options["overwrite"],
+    )
 
 
 @index_group.command("constituents")

@@ -26,9 +26,9 @@ eva health
 eva version
 eva config set|show
 
-eva instrument list [--type equity|index|future] [--venue VENUE] [--publisher PUBLISHER]
-eva instrument search --query TEXT [--type equity|index|future]
-eva instrument resolve --query TEXT [--type equity|index|future]
+eva instrument list [--type equity|index|future|crypto] [--venue VENUE] [--publisher PUBLISHER]
+eva instrument search --query TEXT [--type equity|index|future|crypto] [--venue VENUE]
+eva instrument resolve --query TEXT [--type equity|index|future|crypto] [--venue VENUE]
 eva instrument show --id CANONICAL_ID
 
 eva stock quotes --symbol SYMBOL_OR_ID
@@ -40,13 +40,18 @@ eva index constituents --symbol SYMBOL_OR_ID [--as-of DATE]
 
 eva futures quotes --symbol SYMBOL_OR_ID
 eva futures bars --symbol SYMBOL_OR_ID [--interval 1d] [--start DATE] [--end DATE]
+
+eva crypto quotes --symbol SYMBOL_OR_ID --venue BINANCE|COINBASE
+eva crypto bars --symbol SYMBOL_OR_ID --venue BINANCE|COINBASE [--interval INTERVAL] [--start DATE] [--end DATE]
 ```
 
 Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and
 `1mo`. Stock bars can be forward- or backward-adjusted. `--as-of` selects the
-forward-adjustment anchor date; ordinary indices only support unadjusted bars.
-Chinese futures currently use official CFFEX, SHFE, INE, and CZCE sources and
-support unadjusted daily bars.
+forward-adjustment anchor date; indices and cryptocurrencies only support
+unadjusted bars. Coinbase supports `1m`, `5m`, `15m`, `60m`, and `1d`; Binance
+supports every listed interval. Cryptocurrency commands require an exchange
+venue and never fall back to the other exchange. Chinese futures use official
+CFFEX, SHFE, INE, and CZCE sources and support unadjusted daily bars.
 
 ## Results and files
 

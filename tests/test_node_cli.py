@@ -60,6 +60,7 @@ def test_every_node_leaf_command_has_offline_help(node_cli: Path) -> None:
         ("instrument", "resolve"), ("instrument", "show"),
         ("stock", "quotes"), ("stock", "bars"),
         ("index", "quotes"), ("index", "bars"), ("index", "constituents"),
+        ("crypto", "quotes"), ("crypto", "bars"),
     ]
     for command_path in paths:
         result = run_node(node_cli, *command_path, "--help")
@@ -120,6 +121,39 @@ def test_node_cli_matches_server_paths_and_authentication(node_cli: Path) -> Non
         "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?"
         "interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15"
     ), None) in _EvaHandler.requests
+
+
+def test_node_crypto_commands_require_and_preserve_exchange_venue(node_cli: Path) -> None:
+    missing = run_node(node_cli, "crypto", "quotes", "--symbol", "BTC-USDT")
+    with EvaServerFixture() as url:
+        quote = run_node(
+            node_cli, "--server-url", url, "crypto", "quotes",
+            "--symbol", "BTC-USDT", "--venue", "BINANCE",
+        )
+        bars = run_node(
+            node_cli, "--server-url", url, "crypto", "bars",
+            "--symbol", "BTC-USDT", "--venue", "COINBASE",
+            "--interval", "1m", "--limit", "1",
+        )
+
+    assert missing.returncode == 2
+    assert "--venue" in json.loads(missing.stderr)["message"]
+    assert json.loads(quote.stdout) == {"last": "11.11"}
+    assert json.loads(bars.stdout) == [
+        {"trading_date": "2026-08-14", "close": "11.11"},
+    ]
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "BTC-USDT",
+        "context": {
+            "instrument_type": "crypto", "capability": "quote", "venue": "BINANCE",
+        },
+    }) in _EvaHandler.requests
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "BTC-USDT",
+        "context": {
+            "instrument_type": "crypto", "capability": "bars", "venue": "COINBASE",
+        },
+    }) in _EvaHandler.requests
 
 
 def test_node_cli_covers_discovery_and_index_constituent_commands(node_cli: Path) -> None:
