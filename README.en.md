@@ -16,7 +16,9 @@
 
 EVA CLI gives large language models a stable command-line interface for discovering financial instruments and querying normalized market data through the versioned EVA HTTP API. Canonical identifiers, consistent JSON responses, explicit errors, and deterministic commands make financial data easier for models to understand, compose, and use without relying on provider-specific conventions.
 
-The current release covers mainland China A-shares and indices published by the Shanghai Stock Exchange, Shenzhen Stock Exchange, and China Securities Index.
+The current release covers mainland China A-shares; SSE, SZSE, and CSI indices;
+CFFEX, SHFE, INE, and CZCE futures; and exchange-scoped Binance and Coinbase
+cryptocurrency markets.
 
 ![Codex queries Ping An Bank market data through EVA Tick](docs/assets/eva-tick-codex-demo.gif)
 
@@ -143,6 +145,8 @@ eva crypto quotes --symbol BTC-USDT --venue BINANCE
 | `eva index quotes` | Query the latest index quote |
 | `eva index bars` | Query index OHLCV bars |
 | `eva index constituents` | Query index constituents for an optional effective date |
+| `eva futures quotes` | Query a mainland China futures quote |
+| `eva futures bars` | Query mainland China futures daily bars |
 | `eva crypto quotes` | Query a cryptocurrency quote from one selected exchange |
 | `eva crypto bars` | Query cryptocurrency bars from one selected exchange |
 
@@ -173,6 +177,10 @@ eva index bars --symbol 000300 \
   --start 2026-08-14 \
   --end 2026-08-14
 eva index constituents --symbol 000300 --as-of 2026-08-15 --limit 20
+
+eva futures quotes --symbol IF2609
+eva futures bars --symbol SC2609 \
+  --interval 1d --start 2026-08-01 --end 2026-08-15
 
 eva crypto quotes --symbol BTC-USDT --venue BINANCE
 eva crypto bars --symbol BTC-USD --venue COINBASE \

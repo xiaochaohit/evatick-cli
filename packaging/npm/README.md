@@ -45,6 +45,8 @@ eva stock bars --symbol cn:equity:XSHE:000001 \
   or alias.
 - `eva stock bars` queries normalized OHLCV bars.
 - `eva index constituents` queries index constituent memberships.
+- `eva futures bars` queries official mainland China futures daily bars.
+- `eva crypto quotes` queries one explicitly selected cryptocurrency exchange.
 
 Run `eva COMMAND --help` or `eva GROUP COMMAND --help` for supported options.
 
@@ -72,9 +74,10 @@ and `eva config show` masks stored keys.
 ## Current availability
 
 EVA Tick is designed as a provider-independent financial data layer. The
-current public service starts with mainland China A-shares and indices published
-by the Shanghai Stock Exchange, Shenzhen Stock Exchange, and China Securities
-Index. Availability varies by deployed service and enabled providers.
+current public service covers mainland China A-shares; SSE, SZSE, and CSI
+indices; CFFEX, SHFE, INE, and CZCE futures; and exchange-scoped Binance and
+Coinbase cryptocurrency markets. Availability varies by deployed service and
+enabled providers.
 
 ## Output and safety
 
