@@ -124,6 +124,18 @@ def test_node_cli_matches_server_paths_and_authentication(node_cli: Path) -> Non
     ), None) in _EvaHandler.requests
 
 
+def test_node_canonical_instrument_id_skips_redundant_resolution(node_cli: Path) -> None:
+    with EvaServerFixture() as url:
+        quote = run_node(
+            node_cli, "--server-url", url, "stock", "quotes",
+            "--symbol", "cn:equity:XSHE:000001",
+        )
+
+    assert quote.returncode == 0
+    assert not any(method == "POST" for method, _path, _body in _EvaHandler.requests)
+    assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/quote", None) in _EvaHandler.requests
+
+
 def test_node_crypto_commands_require_and_preserve_exchange_venue(node_cli: Path) -> None:
     missing = run_node(node_cli, "crypto", "quotes", "--symbol", "BTC-USDT")
     with EvaServerFixture() as url:

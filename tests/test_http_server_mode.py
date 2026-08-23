@@ -191,6 +191,18 @@ def test_stock_commands_resolve_then_query_normalized_data() -> None:
     assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15", None) in _EvaHandler.requests
 
 
+def test_canonical_instrument_id_skips_redundant_resolution() -> None:
+    with EvaServerFixture() as url:
+        quote = run_cli(
+            "--server-url", url, "stock", "quotes",
+            "--symbol", "cn:equity:XSHE:000001",
+        )
+
+    assert quote.returncode == 0
+    assert not any(method == "POST" for method, _path, _body in _EvaHandler.requests)
+    assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/quote", None) in _EvaHandler.requests
+
+
 def test_futures_commands_resolve_and_query_daily_exchange_data() -> None:
     with EvaServerFixture() as url:
         bars = run_cli(

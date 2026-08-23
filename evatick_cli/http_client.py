@@ -112,6 +112,13 @@ class EvaTickHttpClient:
         capability: str,
         venue: str | None = None,
     ) -> str:
+        canonical_parts = query.split(":", 3)
+        if (
+            len(canonical_parts) == 4
+            and canonical_parts[1] == instrument_type
+            and (venue is None or canonical_parts[2].upper() == venue.upper())
+        ):
+            return query
         response = self.request("POST", "/v1/instrument-resolve", {
             "query": query,
             "context": {

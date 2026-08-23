@@ -92,6 +92,12 @@ class EvaHttpClient {
   }
 
   async resolve(query, instrumentType, capability, venue) {
+    const canonicalParts = query.split(":", 4);
+    if (
+      canonicalParts.length === 4 &&
+      canonicalParts[1] === instrumentType &&
+      (!venue || canonicalParts[2].toUpperCase() === venue.toUpperCase())
+    ) return query;
     const response = await this.request("POST", "/v1/instrument-resolve", {
       query,
       context: {
