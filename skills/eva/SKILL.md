@@ -1,6 +1,6 @@
 ---
 name: eva
-description: Query and export mainland A-share and Chinese index data through the locally installed EVA CLI and EVA service. Use for instrument listing, search, resolution and inspection; stock and index quotes or bars; index constituents; EVA service health checks; and EVA CLI HTTP or authentication troubleshooting.
+description: Query and export mainland A-share, Chinese index, and exchange-scoped cryptocurrency data through the locally installed EVA CLI and EVA service. Use for instrument discovery; stock, index, or crypto quotes and bars; index constituents; service health checks; and CLI HTTP or authentication troubleshooting.
 ---
 
 # Use EVA
@@ -25,6 +25,7 @@ v1 command tree, output options, configuration, and error handling.
 
 - Use named options only.
 - Prefer canonical instrument IDs when a symbol or name is ambiguous.
+- For cryptocurrency queries, always pass `--venue BINANCE` or `--venue COINBASE`; never combine or substitute prices across venues.
 - Use ISO dates such as `2026-08-15` for `--start`, `--end`, and `--as-of`.
 - Use `--output PATH` for large results. Add `--format` only to select `json`, `jsonl`, `csv`, or `parquet`.
 - Do not add `--overwrite` without user authorization.
@@ -39,4 +40,5 @@ eva health
 eva instrument search --query 平安银行 --type equity
 eva stock bars --help
 eva stock bars --symbol 000001 --start 2026-08-01 --end 2026-08-15 --limit 20
+eva crypto quotes --symbol BTC-USDT --venue BINANCE
 ```

@@ -115,6 +115,9 @@ eva instrument resolve --query 000001 --type equity
 # 查询最新行情快照和日行情柱。
 eva stock quotes --symbol 000001
 eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
+
+# 同一交易对必须指定交易所，避免混用 Binance 与 Coinbase 价格。
+eva crypto quotes --symbol BTC-USDT --venue BINANCE
 ```
 
 ## 命令概览
@@ -134,6 +137,8 @@ eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
 | `eva index quotes` | 查询最新指数行情快照 |
 | `eva index bars` | 查询指数 OHLCV 行情柱 |
 | `eva index constituents` | 查询指定生效日期的指数成分 |
+| `eva crypto quotes` | 查询指定交易所的加密货币行情快照 |
+| `eva crypto bars` | 查询指定交易所的加密货币行情柱 |
 
 运行 `eva COMMAND --help` 或 `eva GROUP COMMAND --help` 查看所有可用参数。
 
@@ -162,9 +167,15 @@ eva index bars --symbol 000300 \
   --start 2026-08-14 \
   --end 2026-08-14
 eva index constituents --symbol 000300 --as-of 2026-08-15 --limit 20
+
+eva crypto quotes --symbol BTC-USDT --venue BINANCE
+eva crypto bars --symbol BTC-USD --venue COINBASE \
+  --interval 60m \
+  --start 2026-08-01 \
+  --end 2026-08-15
 ```
 
-行情柱支持 `1m`、`5m`、`15m`、`30m`、`60m`、`1d`、`1w` 和 `1mo` 周期。复权模式支持 `none`、`forward` 和 `backward`。
+行情柱支持 `1m`、`5m`、`15m`、`30m`、`60m`、`1d`、`1w` 和 `1mo` 周期。Coinbase 支持其中的 `1m`、`5m`、`15m`、`60m` 和 `1d`。加密货币命令必须传入 `--venue BINANCE` 或 `--venue COINBASE`，且只查询该交易所；复权模式仅适用于股票。
 
 ### 导出结果
 

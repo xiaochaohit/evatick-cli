@@ -19,7 +19,7 @@ const ROOT_HELP = `NAME
     eva
 
 PURPOSE
-    通过 EVA 查询股票和指数数据。
+    通过 EVA 查询股票、指数和交易所加密货币数据。
 
 USAGE
     eva [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]
@@ -31,6 +31,7 @@ OPTIONS
 
 COMMANDS
     config
+    crypto
     health
     index
     instrument
@@ -45,16 +46,19 @@ const HELP = {
   health: "Usage: eva health [OPTIONS]\n\nOptions:\n  --timeout FLOAT  [default: 10]\n  --retries INTEGER  [default: 0]\n  --help\n",
   version: "Usage: eva version [OPTIONS]\n\nOptions:\n  --help\n",
   instrument: "Usage: eva instrument [OPTIONS] COMMAND [ARGS]...\n\n  Discover and resolve canonical instruments.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list\n  resolve\n  search\n  show\n",
-  "instrument list": "Usage: eva instrument list [OPTIONS]\n\nOptions:\n  --type [equity|index]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --cursor TEXT\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
-  "instrument search": "Usage: eva instrument search [OPTIONS]\n\nOptions:\n  --query TEXT  [required]\n  --type [equity|index]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
-  "instrument resolve": "Usage: eva instrument resolve [OPTIONS]\n\nOptions:\n  --query TEXT  [required]\n  --type [equity|index]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
+  "instrument list": "Usage: eva instrument list [OPTIONS]\n\nOptions:\n  --type [equity|index|crypto]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --cursor TEXT\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
+  "instrument search": "Usage: eva instrument search [OPTIONS]\n\nOptions:\n  --query TEXT  [required]\n  --type [equity|index|crypto]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
+  "instrument resolve": "Usage: eva instrument resolve [OPTIONS]\n\nOptions:\n  --query TEXT  [required]\n  --type [equity|index|crypto]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "instrument show": "Usage: eva instrument show [OPTIONS]\n\nOptions:\n  --id TEXT  [required]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   stock: "Usage: eva stock [OPTIONS] COMMAND [ARGS]...\n\n  Query mainland A-share data.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  quotes\n",
   index: "Usage: eva index [OPTIONS] COMMAND [ARGS]...\n\n  Query SSE, SZSE, and CSI index data.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  constituents\n  quotes\n",
+  crypto: "Usage: eva crypto [OPTIONS] COMMAND [ARGS]...\n\n  Query exchange-scoped cryptocurrency market data.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  quotes\n",
   "stock quotes": "Usage: eva stock quotes [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "index quotes": "Usage: eva index quotes [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
+  "crypto quotes": "Usage: eva crypto quotes [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --venue [BINANCE|COINBASE]  [required]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "stock bars": "Usage: eva stock bars [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --interval [1m|5m|15m|30m|60m|1d|1w|1mo]  [default: 1d]\n  --start TEXT\n  --end TEXT\n  --adjustment [none|forward|backward]  [default: none]\n  --as-of TEXT\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "index bars": "Usage: eva index bars [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --interval [1m|5m|15m|30m|60m|1d|1w|1mo]  [default: 1d]\n  --start TEXT\n  --end TEXT\n  --adjustment [none|forward|backward]  [default: none]\n  --as-of TEXT\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
+  "crypto bars": "Usage: eva crypto bars [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --venue [BINANCE|COINBASE]  [required]\n  --interval [1m|5m|15m|30m|60m|1d|1w|1mo]  [default: 1d]\n  --start TEXT\n  --end TEXT\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "index constituents": "Usage: eva index constituents [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --as-of TEXT\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
 };
 
@@ -75,7 +79,7 @@ const dataDefinitions = {
   ...requestDefinitions,
 };
 const discoveryDefinitions = {
-  type: { type: "choice", choices: ["equity", "index"] },
+  type: { type: "choice", choices: ["equity", "index", "crypto"] },
   venue: { type: "string" },
   publisher: { type: "string" },
   capability: { type: "choice", choices: ["quote", "bars", "constituents"] },
@@ -316,13 +320,15 @@ async function dispatch(context, command, subcommand, arguments_) {
     process.stdout.write(`${dumps(response.data ?? {})}\n`);
     return;
   }
-  if (key === "stock quotes" || key === "index quotes") {
+  if (key === "stock quotes" || key === "index quotes" || key === "crypto quotes") {
     const options = parseOptions(arguments_, {
-      symbol: { type: "string" }, ...requestDefinitions,
-    }, ["symbol"]);
-    const instrumentType = command === "stock" ? "equity" : "index";
+      symbol: { type: "string" },
+      ...(command === "crypto" ? { venue: { type: "choice", choices: ["BINANCE", "COINBASE"] } } : {}),
+      ...requestDefinitions,
+    }, command === "crypto" ? ["symbol", "venue"] : ["symbol"]);
+    const instrumentType = command === "stock" ? "equity" : command === "index" ? "index" : "crypto";
     const http = client(context, options);
-    const instrumentId = await http.resolve(options.symbol, instrumentType, "quote");
+    const instrumentId = await http.resolve(options.symbol, instrumentType, "quote", options.venue);
     const response = await http.request(
       "GET",
       `/v1/instruments/${encodeURIComponent(instrumentId)}/quote`,
@@ -330,26 +336,29 @@ async function dispatch(context, command, subcommand, arguments_) {
     process.stdout.write(`${dumps(response.data ?? {})}\n`);
     return;
   }
-  if (key === "stock bars" || key === "index bars") {
+  if (key === "stock bars" || key === "index bars" || key === "crypto bars") {
     const options = parseOptions(arguments_, {
       symbol: { type: "string" },
+      ...(command === "crypto" ? { venue: { type: "choice", choices: ["BINANCE", "COINBASE"] } } : {}),
       interval: { type: "choice", choices: INTERVALS, default: "1d" },
       start: { type: "string" },
       end: { type: "string" },
-      adjustment: { type: "choice", choices: ["none", "forward", "backward"], default: "none" },
-      "as-of": { type: "string" },
+      ...(command === "crypto" ? {} : {
+        adjustment: { type: "choice", choices: ["none", "forward", "backward"], default: "none" },
+        "as-of": { type: "string" },
+      }),
       ...dataDefinitions,
-    }, ["symbol"]);
-    const instrumentType = command === "stock" ? "equity" : "index";
+    }, command === "crypto" ? ["symbol", "venue"] : ["symbol"]);
+    const instrumentType = command === "stock" ? "equity" : command === "index" ? "index" : "crypto";
     const http = client(context, options);
-    const instrumentId = await http.resolve(options.symbol, instrumentType, "bars");
+    const instrumentId = await http.resolve(options.symbol, instrumentType, "bars", options.venue);
     const response = await http.request(
       "GET",
       `/v1/instruments/${encodeURIComponent(instrumentId)}/bars?${queryString({
         interval: options.interval,
         start: options.start,
         end: options.end,
-        adjustment: options.adjustment,
+        adjustment: options.adjustment || "none",
         as_of: options.asOf,
       })}`,
     );
@@ -376,7 +385,7 @@ async function dispatch(context, command, subcommand, arguments_) {
 function commandParts(remaining) {
   const command = remaining[0];
   if (!command) return {};
-  if (!["config", "health", "version", "instrument", "stock", "index"].includes(command)) {
+  if (!["config", "health", "version", "instrument", "stock", "index", "crypto"].includes(command)) {
     throw usage(`No such command '${command}'.`);
   }
   if (["health", "version"].includes(command)) {
@@ -391,6 +400,7 @@ function commandParts(remaining) {
     instrument: ["list", "search", "resolve", "show"],
     stock: ["quotes", "bars"],
     index: ["quotes", "bars", "constituents"],
+    crypto: ["quotes", "bars"],
   }[command];
   if (!valid.includes(subcommand)) throw usage(`No such command '${subcommand}'.`);
   return { command, subcommand, arguments_: remaining.slice(2) };

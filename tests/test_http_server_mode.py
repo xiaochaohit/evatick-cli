@@ -34,7 +34,9 @@ class _EvaHandler(BaseHTTPRequestHandler):
         self.requests.append(("POST", self.path, body))
         instrument_type = body.get("context", {}).get("instrument_type", "equity")
         instrument_id = (
-            "cn:index:CSI:000300"
+            f"global:crypto:{body.get('context', {}).get('venue')}:BTC-USDT"
+            if instrument_type == "crypto"
+            else "cn:index:CSI:000300"
             if instrument_type == "index"
             else "cn:equity:XSHE:000001"
         )
@@ -186,6 +188,40 @@ def test_stock_commands_resolve_then_query_normalized_data() -> None:
         "query": "000001", "context": {"instrument_type": "equity", "capability": "bars"},
     }) in _EvaHandler.requests
     assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15", None) in _EvaHandler.requests
+
+
+def test_crypto_commands_require_and_preserve_exchange_venue() -> None:
+    missing = run_cli("crypto", "quotes", "--symbol", "BTC-USDT")
+    with EvaServerFixture() as url:
+        quote = run_cli(
+            "--server-url", url, "crypto", "quotes",
+            "--symbol", "BTC-USDT", "--venue", "BINANCE",
+        )
+        bars = run_cli(
+            "--server-url", url, "crypto", "bars",
+            "--symbol", "BTC-USDT", "--venue", "COINBASE",
+            "--interval", "1m", "--limit", "1",
+        )
+
+    assert missing.returncode == 2
+    assert "--venue" in json.loads(missing.stderr)["message"]
+    assert json.loads(quote.stdout) == {"last": "11.11"}
+    assert json.loads(bars.stdout) == [
+        {"trading_date": "2026-08-14", "close": "11.11"},
+    ]
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "BTC-USDT",
+        "context": {
+            "instrument_type": "crypto", "capability": "quote", "venue": "BINANCE",
+        },
+    }) in _EvaHandler.requests
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "BTC-USDT",
+        "context": {
+            "instrument_type": "crypto", "capability": "bars", "venue": "COINBASE",
+        },
+    }) in _EvaHandler.requests
+    assert ("GET", "/v1/instruments/global%3Acrypto%3ACOINBASE%3ABTC-USDT/bars?interval=1m&adjustment=none", None) in _EvaHandler.requests
 
 
 def test_index_constituents_and_file_export_use_shared_options(tmp_path: Path) -> None:

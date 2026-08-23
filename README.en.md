@@ -121,6 +121,9 @@ eva instrument resolve --query 000001 --type equity
 # Query its latest quote and daily bars.
 eva stock quotes --symbol 000001
 eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
+
+# Always select an exchange so Binance and Coinbase prices are never mixed.
+eva crypto quotes --symbol BTC-USDT --venue BINANCE
 ```
 
 ## Command overview
@@ -140,6 +143,8 @@ eva stock bars --symbol 000001 --start 2026-08-01 --limit 5
 | `eva index quotes` | Query the latest index quote |
 | `eva index bars` | Query index OHLCV bars |
 | `eva index constituents` | Query index constituents for an optional effective date |
+| `eva crypto quotes` | Query a cryptocurrency quote from one selected exchange |
+| `eva crypto bars` | Query cryptocurrency bars from one selected exchange |
 
 Run `eva COMMAND --help` or `eva GROUP COMMAND --help` for all supported options.
 
@@ -168,9 +173,15 @@ eva index bars --symbol 000300 \
   --start 2026-08-14 \
   --end 2026-08-14
 eva index constituents --symbol 000300 --as-of 2026-08-15 --limit 20
+
+eva crypto quotes --symbol BTC-USDT --venue BINANCE
+eva crypto bars --symbol BTC-USD --venue COINBASE \
+  --interval 60m \
+  --start 2026-08-01 \
+  --end 2026-08-15
 ```
 
-Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and `1mo`. Adjustment modes are `none`, `forward`, and `backward`.
+Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and `1mo`. Coinbase supports `1m`, `5m`, `15m`, `60m`, and `1d`. Crypto commands require `--venue BINANCE` or `--venue COINBASE` and only query that exchange. Price adjustment applies to equities only.
 
 ### Export results
 

@@ -20,11 +20,11 @@ def test_root_exposes_only_the_first_server_command_tree() -> None:
         line.strip()
         for line in result.stdout.splitlines()
         if line.startswith("    ") and line.strip() in {
-            "health", "version", "instrument", "stock", "index",
+            "health", "version", "instrument", "stock", "index", "crypto",
             "catalog", "alternative", "fund", "futures", "fx", "macro",
         }
     }
-    assert command_lines == {"health", "version", "instrument", "stock", "index"}
+    assert command_lines == {"health", "version", "instrument", "stock", "index", "crypto"}
 
 
 def test_removed_local_provider_command_is_rejected_as_json() -> None:

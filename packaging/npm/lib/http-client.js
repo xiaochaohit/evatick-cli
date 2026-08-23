@@ -91,10 +91,14 @@ class EvaHttpClient {
     throw new Error("HTTP retry loop exhausted");
   }
 
-  async resolve(query, instrumentType, capability) {
+  async resolve(query, instrumentType, capability, venue) {
     const response = await this.request("POST", "/v1/instrument-resolve", {
       query,
-      context: { instrument_type: instrumentType, capability },
+      context: {
+        instrument_type: instrumentType,
+        capability,
+        ...(venue ? { venue } : {}),
+      },
     });
     const data = response.data || {};
     const instrumentId = data.instrument && data.instrument.instrument_id;
