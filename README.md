@@ -16,7 +16,7 @@
 
 EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP API 发现金融标的并查询规范化市场数据。规范标的 ID、一致的 JSON 响应、显式错误和确定性命令，让模型更容易理解、组合和使用金融数据，而不必依赖特定数据提供方的约定。
 
-当前版本覆盖中国内地 A 股、上交所/深交所/中证指数、CFFEX/SHFE/INE/CZCE 期货，以及按交易所隔离的 Binance 和 Coinbase 加密货币。
+当前版本覆盖中国内地 A 股、上交所/深交所/中证指数、CFFEX/SHFE/INE/CZCE/DCE/GFEX 期货，以及按交易所隔离的 Binance 和 Coinbase 加密货币。
 
 ![Codex 通过 EVA Tick 查询平安银行行情](docs/assets/eva-tick-codex-demo.gif)
 

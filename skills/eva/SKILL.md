@@ -31,7 +31,7 @@ v1 command tree, output options, configuration, and error handling.
 - Do not add `--overwrite` without user authorization.
 - Never expose API keys from environment variables or configuration files.
 - Let the EVA service handle provider routing. Report retryable service failures instead of calling providers directly.
-- Futures support unadjusted daily bars from CFFEX, SHFE, INE, and CZCE. Do not invent unsupported commands for funds, options, bonds, FX, macro data, calendars, or alternative data.
+- Futures support unadjusted daily bars from CFFEX, SHFE, INE, CZCE, DCE, and GFEX. Do not invent unsupported commands for funds, options, bonds, FX, macro data, calendars, or alternative data.
 
 ## Quick sequence
 

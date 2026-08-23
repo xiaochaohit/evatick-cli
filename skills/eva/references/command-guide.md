@@ -53,7 +53,7 @@ cryptocurrencies only support unadjusted bars. Coinbase supports `1m`, `5m`,
 `15m`, `60m`, and `1d`; Binance
 supports every listed interval. Cryptocurrency commands require an exchange
 venue and never fall back to the other exchange. Chinese futures use official
-CFFEX, SHFE, INE, and CZCE sources and support unadjusted daily bars.
+CFFEX, SHFE, INE, CZCE, DCE, and GFEX sources and support unadjusted daily bars.
 
 ## Results and files
 

@@ -28,7 +28,10 @@ def test_skill_package_installs_and_updates_with_a_backup(tmp_path: Path) -> Non
     assert manifest["version"] == "0.4.2"
     assert manifest["bin"] == {"eva": "bin/eva.js", "eva-skill": "bin/eva-skill.js"}
     assert manifest["dependencies"] == {"@evatick/cli": "0.4.2"}
-    assert manifest["description"].startswith("Codex Skill")
+    assert manifest["description"] == (
+        "Codex Skill for querying A-share, Chinese index, mainland futures, and "
+        "exchange-scoped crypto market data through EVA Tick"
+    )
     assert {"codex", "codex-skill", "agent-skill", "financial-data"} <= set(manifest["keywords"])
 
     codex_home = tmp_path / "codex"

@@ -75,9 +75,9 @@ and `eva config show` masks stored keys.
 
 EVA Tick is designed as a provider-independent financial data layer. The
 current public service covers mainland China A-shares; SSE, SZSE, and CSI
-indices; CFFEX, SHFE, INE, and CZCE futures; and exchange-scoped Binance and
-Coinbase cryptocurrency markets. Availability varies by deployed service and
-enabled providers.
+indices; CFFEX, SHFE, INE, CZCE, DCE, and GFEX futures; and exchange-scoped
+Binance and Coinbase cryptocurrency markets. Availability varies by deployed
+service and enabled providers.
 
 ## Output and safety
 

@@ -54,8 +54,8 @@ routing, fallback, retries, normalization, and catalog persistence.
 - Treats market data as research and reference material, not investment advice.
 
 The current service contract covers mainland China A-shares, Chinese indices,
-official CFFEX, SHFE, INE, and CZCE futures, and exchange-scoped Binance and
-Coinbase cryptocurrency market data. Futures support unadjusted daily bars.
+official CFFEX, SHFE, INE, CZCE, DCE, and GFEX futures, and exchange-scoped
+Binance and Coinbase cryptocurrency market data. Futures support unadjusted daily bars.
 Cryptocurrency commands require an explicit venue. Availability depends on the
 configured service and its enabled providers.
 

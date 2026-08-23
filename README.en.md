@@ -17,8 +17,8 @@
 EVA CLI gives large language models a stable command-line interface for discovering financial instruments and querying normalized market data through the versioned EVA HTTP API. Canonical identifiers, consistent JSON responses, explicit errors, and deterministic commands make financial data easier for models to understand, compose, and use without relying on provider-specific conventions.
 
 The current release covers mainland China A-shares; SSE, SZSE, and CSI indices;
-CFFEX, SHFE, INE, and CZCE futures; and exchange-scoped Binance and Coinbase
-cryptocurrency markets.
+CFFEX, SHFE, INE, CZCE, DCE, and GFEX futures; and exchange-scoped Binance and
+Coinbase cryptocurrency markets.
 
 ![Codex queries Ping An Bank market data through EVA Tick](docs/assets/eva-tick-codex-demo.gif)
 
