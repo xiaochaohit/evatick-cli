@@ -31,7 +31,7 @@ class EvaTickRoot(click.Group):
 
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         formatter.write("NAME\n    eva\n\n")
-        formatter.write("PURPOSE\n    通过 EVA 查询股票和指数数据。\n\n")
+        formatter.write("PURPOSE\n    通过 EVA 查询股票、指数和中国期货数据。\n\n")
         formatter.write("USAGE\n    eva [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]\n\n")
         formatter.write("OPTIONS\n    --config PATH\n    --server-url URL\n    --api-key KEY\n\n")
         formatter.write("COMMANDS\n")
@@ -176,7 +176,7 @@ def instrument_group() -> None:
 
 
 @instrument_group.command("list")
-@click.option("--type", "instrument_type", type=click.Choice(["equity", "index"]))
+@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future"]))
 @click.option("--venue")
 @click.option("--publisher")
 @click.option("--capability", type=click.Choice(["quote", "bars", "constituents"]))
@@ -214,7 +214,7 @@ def instrument_list_command(
 
 @instrument_group.command("search")
 @click.option("--query", required=True)
-@click.option("--type", "instrument_type", type=click.Choice(["equity", "index"]))
+@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future"]))
 @click.option("--venue")
 @click.option("--publisher")
 @click.option("--capability", type=click.Choice(["quote", "bars", "constituents"]))
@@ -251,7 +251,7 @@ def instrument_search_command(
 
 @instrument_group.command("resolve")
 @click.option("--query", required=True)
-@click.option("--type", "instrument_type", type=click.Choice(["equity", "index"]))
+@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future"]))
 @click.option("--venue")
 @click.option("--publisher")
 @click.option("--capability", type=click.Choice(["quote", "bars", "constituents"]))
@@ -363,6 +363,15 @@ def index_group() -> None:
 
 index_group.add_command(quote_command("index"))
 index_group.add_command(bars_command("index"))
+
+
+@cli.group("futures")
+def futures_group() -> None:
+    """Query mainland China futures contracts."""
+
+
+futures_group.add_command(quote_command("future"))
+futures_group.add_command(bars_command("future"))
 
 
 @index_group.command("constituents")

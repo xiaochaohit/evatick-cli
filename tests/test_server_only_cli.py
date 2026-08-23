@@ -24,7 +24,7 @@ def test_root_exposes_only_the_first_server_command_tree() -> None:
             "catalog", "alternative", "fund", "futures", "fx", "macro",
         }
     }
-    assert command_lines == {"health", "version", "instrument", "stock", "index"}
+    assert command_lines == {"health", "version", "instrument", "stock", "index", "futures"}
 
 
 def test_removed_local_provider_command_is_rejected_as_json() -> None:

@@ -33,11 +33,10 @@ class _EvaHandler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length))
         self.requests.append(("POST", self.path, body))
         instrument_type = body.get("context", {}).get("instrument_type", "equity")
-        instrument_id = (
-            "cn:index:CSI:000300"
-            if instrument_type == "index"
-            else "cn:equity:XSHE:000001"
-        )
+        instrument_id = {
+            "index": "cn:index:CSI:000300",
+            "future": "cn:future:CFFEX:IF2609",
+        }.get(instrument_type, "cn:equity:XSHE:000001")
         self._send({
             "schema": "eva.instrument-resolution.v1",
             "data": {
@@ -186,6 +185,23 @@ def test_stock_commands_resolve_then_query_normalized_data() -> None:
         "query": "000001", "context": {"instrument_type": "equity", "capability": "bars"},
     }) in _EvaHandler.requests
     assert ("GET", "/v1/instruments/cn%3Aequity%3AXSHE%3A000001/bars?interval=5m&start=2026-08-01&end=2026-08-15&adjustment=forward&as_of=2026-08-15", None) in _EvaHandler.requests
+
+
+def test_futures_commands_resolve_and_query_daily_exchange_data() -> None:
+    with EvaServerFixture() as url:
+        bars = run_cli(
+            "--server-url", url, "futures", "bars", "--symbol", "IF2609",
+            "--interval", "1d", "--start", "2026-08-01", "--end", "2026-08-21",
+        )
+
+    assert bars.returncode == 0
+    assert json.loads(bars.stdout)[0]["trading_date"] == "2026-08-14"
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "IF2609", "context": {
+            "instrument_type": "future", "capability": "bars",
+        },
+    }) in _EvaHandler.requests
+    assert ("GET", "/v1/instruments/cn%3Afuture%3ACFFEX%3AIF2609/bars?interval=1d&start=2026-08-01&end=2026-08-21&adjustment=none", None) in _EvaHandler.requests
 
 
 def test_index_constituents_and_file_export_use_shared_options(tmp_path: Path) -> None:

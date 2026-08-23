@@ -1,6 +1,6 @@
 ---
 name: eva
-description: Query and export mainland A-share and Chinese index data through the locally installed EVA CLI and EVA service. Use for instrument listing, search, resolution and inspection; stock and index quotes or bars; index constituents; EVA service health checks; and EVA CLI HTTP or authentication troubleshooting.
+description: Query and export mainland A-share, Chinese index, and mainland futures data through the locally installed EVA CLI and EVA service. Use for instrument listing, search, resolution and inspection; stock, index, and futures quotes or bars; index constituents; EVA service health checks; and EVA CLI HTTP or authentication troubleshooting.
 ---
 
 # Use EVA
@@ -30,7 +30,7 @@ v1 command tree, output options, configuration, and error handling.
 - Do not add `--overwrite` without user authorization.
 - Never expose API keys from environment variables or configuration files.
 - Let the EVA service handle provider routing. Report retryable service failures instead of calling providers directly.
-- Do not invent unsupported commands for funds, futures, options, bonds, FX, macro data, calendars, or alternative data.
+- Futures support unadjusted daily bars from CFFEX, SHFE, INE, and CZCE. Do not invent unsupported commands for funds, options, bonds, FX, macro data, calendars, or alternative data.
 
 ## Quick sequence
 
