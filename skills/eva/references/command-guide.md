@@ -31,6 +31,8 @@ eva instrument search --query TEXT [--type equity|index|future|crypto] [--venue 
 eva instrument resolve --query TEXT [--type equity|index|future|crypto] [--venue VENUE]
 eva instrument show --id CANONICAL_ID
 
+eva local-data list [--query TEXT] [--type equity|index|future|crypto] [--market CN|GLOBAL] [--interval 1m|1d] [--limit N] [--offset N]
+
 eva stock quotes --symbol SYMBOL_OR_ID
 eva stock bars --symbol SYMBOL_OR_ID [--interval INTERVAL] [--start DATE] [--end DATE] [--adjustment none|forward|backward] [--as-of DATE]
 
@@ -52,8 +54,15 @@ for raw prices or `--adjustment backward` for backward-adjusted prices.
 cryptocurrencies only support unadjusted bars. Coinbase supports `1m`, `5m`,
 `15m`, `60m`, and `1d`; Binance
 supports every listed interval. Cryptocurrency commands require an exchange
-venue and never fall back to the other exchange. Chinese futures use official
-CFFEX, SHFE, INE, CZCE, DCE, and GFEX sources and support unadjusted daily bars.
+venue and never fall back to the other exchange. Mainland futures cover CFFEX,
+SHFE, INE, CZCE, DCE, and GFEX and support unadjusted daily bars; the EVA
+service selects the actual upstream source.
+International XAU, XAG, GC, SI, CL, and Brent data are daily reference or
+continuous series rather than official exchange month-contract bars.
+
+`local-data list` inspects only instruments with bars already persisted in that
+service's local warehouse. Its `market` filter distinguishes `CN` domestic data
+from `GLOBAL` international futures and cryptocurrency data.
 
 ## Results and files
 

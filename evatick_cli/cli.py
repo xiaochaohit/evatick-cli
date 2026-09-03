@@ -31,7 +31,7 @@ class EvaTickRoot(click.Group):
 
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         formatter.write("NAME\n    eva\n\n")
-        formatter.write("PURPOSE\n    通过 EVA 查询股票、指数、中国期货和交易所加密货币数据。\n\n")
+        formatter.write("PURPOSE\n    通过 EVA 查询股票、指数、国内与国际期货、交易所加密货币及服务端本地数据。\n\n")
         formatter.write("USAGE\n    eva [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]\n\n")
         formatter.write("OPTIONS\n    --config PATH\n    --server-url URL\n    --api-key KEY\n\n")
         formatter.write("COMMANDS\n")
@@ -292,6 +292,48 @@ def instrument_show_command(instrument_id: str, timeout: float, retries: int) ->
     click.echo(dumps(response.get("data", {})))
 
 
+@cli.group("local-data")
+def local_data_group() -> None:
+    """Inspect instruments stored in the server's local data warehouse."""
+
+
+@local_data_group.command("list")
+@click.option("--query")
+@click.option("--type", "instrument_type", type=click.Choice(["equity", "index", "future", "crypto"]))
+@click.option("--market", type=click.Choice(["CN", "GLOBAL"], case_sensitive=False))
+@click.option("--interval", type=click.Choice(["1m", "1d"]))
+@click.option("--limit", type=click.IntRange(min=1, max=100), default=30, show_default=True)
+@click.option("--offset", type=click.IntRange(min=0), default=0, show_default=True)
+@click.option("--timeout", type=click.FloatRange(min=0.1), default=120.0, show_default=True)
+@click.option("--retries", type=click.IntRange(min=0), default=2, show_default=True)
+def local_data_list_command(
+    query: str | None,
+    instrument_type: str | None,
+    market: str | None,
+    interval: str | None,
+    limit: int,
+    offset: int,
+    timeout: float,
+    retries: int,
+) -> None:
+    query_string = _query({
+        "q": query,
+        "type": instrument_type,
+        "market": market.upper() if market else None,
+        "interval": interval,
+        "limit": limit,
+        "offset": offset,
+    })
+    response = _client(timeout, retries).request(
+        "GET", f"/v1/local-data/instruments?{query_string}"
+    )
+    click.echo(dumps({
+        "items": response.get("data", []),
+        "page": response.get("page", {}),
+        "storage": response.get("meta", {}).get("storage"),
+    }))
+
+
 def quote_command(instrument_type: str) -> Callable[..., None]:
     @click.command("quotes")
     @click.option("--symbol", required=True)
@@ -375,7 +417,7 @@ index_group.add_command(bars_command("index"))
 
 @cli.group("futures")
 def futures_group() -> None:
-    """Query mainland China futures contracts."""
+    """Query mainland futures and global commodity reference series."""
 
 
 futures_group.add_command(quote_command("future"))

@@ -11,6 +11,7 @@ def test_every_first_server_command_has_offline_help() -> None:
         ("instrument", "search"),
         ("instrument", "resolve"),
         ("instrument", "show"),
+        ("local-data", "list"),
         ("stock", "quotes"),
         ("stock", "bars"),
         ("index", "quotes"),
@@ -18,6 +19,8 @@ def test_every_first_server_command_has_offline_help() -> None:
         ("index", "constituents"),
         ("crypto", "quotes"),
         ("crypto", "bars"),
+        ("futures", "quotes"),
+        ("futures", "bars"),
     ]
 
     for path in paths:

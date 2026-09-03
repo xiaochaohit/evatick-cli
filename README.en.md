@@ -17,8 +17,9 @@
 EVA CLI gives large language models a stable command-line interface for discovering financial instruments and querying normalized market data through the versioned EVA HTTP API. Canonical identifiers, consistent JSON responses, explicit errors, and deterministic commands make financial data easier for models to understand, compose, and use without relying on provider-specific conventions.
 
 The current release covers mainland China A-shares; SSE, SZSE, and CSI indices;
-CFFEX, SHFE, INE, CZCE, DCE, and GFEX futures; and exchange-scoped Binance and
-Coinbase cryptocurrency markets.
+CFFEX, SHFE, INE, CZCE, DCE, and GFEX domestic futures; international gold,
+silver, and crude-oil daily reference/continuous series; and exchange-scoped
+Binance and Coinbase cryptocurrency markets.
 
 ![Codex queries Ping An Bank market data through EVA Tick](docs/assets/eva-tick-codex-demo.gif)
 
@@ -140,13 +141,14 @@ eva crypto quotes --symbol BTC-USDT --venue BINANCE
 | `eva instrument search` | Search instruments by name, identifier, or alias |
 | `eva instrument resolve` | Resolve user input to a canonical instrument |
 | `eva instrument show` | Inspect a canonical instrument by ID |
+| `eva local-data list` | List data in the server's local warehouse by market, type, or interval |
 | `eva stock quotes` | Query the latest A-share quote |
 | `eva stock bars` | Query A-share OHLCV bars |
 | `eva index quotes` | Query the latest index quote |
 | `eva index bars` | Query index OHLCV bars |
 | `eva index constituents` | Query index constituents for an optional effective date |
-| `eva futures quotes` | Query a mainland China futures quote |
-| `eva futures bars` | Query mainland China futures daily bars |
+| `eva futures quotes` | Query a domestic futures quote |
+| `eva futures bars` | Query domestic futures or international commodity reference/continuous daily bars |
 | `eva crypto quotes` | Query a cryptocurrency quote from one selected exchange |
 | `eva crypto bars` | Query cryptocurrency bars from one selected exchange |
 
@@ -180,6 +182,8 @@ eva index constituents --symbol 000300 --as-of 2026-08-15 --limit 20
 eva futures quotes --symbol IF2609
 eva futures bars --symbol SC2609 \
   --interval 1d --start 2026-08-01 --end 2026-08-15
+eva futures bars --symbol XAU \
+  --interval 1d --start 2026-08-01 --end 2026-08-15
 
 eva crypto quotes --symbol BTC-USDT --venue BINANCE
 eva crypto bars --symbol BTC-USD --venue COINBASE \
@@ -187,6 +191,18 @@ eva crypto bars --symbol BTC-USD --venue COINBASE \
   --start 2026-08-01 \
   --end 2026-08-15
 ```
+
+### Inspect server-local data
+
+```shell
+eva local-data list --type future --market CN --interval 1d
+eva local-data list --type future --market GLOBAL --interval 1d
+eva local-data list --type crypto --market GLOBAL --interval 1m
+```
+
+`local-data list` returns only data already stored in the service's historical
+warehouse, together with pagination and storage statistics. Use `instrument
+list` to discover every canonical instrument exposed by the service.
 
 Supported bar intervals are `1m`, `5m`, `15m`, `30m`, `60m`, `1d`, `1w`, and `1mo`. Coinbase supports `1m`, `5m`, `15m`, `60m`, and `1d`. Crypto commands require `--venue BINANCE` or `--venue COINBASE` and only query that exchange. Stock bars use forward adjustment by default; pass `--adjustment none` for raw prices or `--adjustment backward` for backward-adjusted prices. Price adjustment applies to equities only.
 

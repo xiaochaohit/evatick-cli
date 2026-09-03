@@ -27,7 +27,7 @@ def build_skill_package(output: Path) -> None:
     manifest = {
         "name": "@evatick/skill",
         "version": project_version(),
-        "description": "Codex Skill for querying A-share, Chinese index, mainland futures, and exchange-scoped crypto market data through EVA Tick",
+        "description": "Codex Skill for querying A-share, Chinese index, domestic and global futures, exchange-scoped crypto, and server-local data through EVA Tick",
         "license": "MIT",
         "repository": {
             "type": "git",

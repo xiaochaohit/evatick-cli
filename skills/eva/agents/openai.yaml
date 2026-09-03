@@ -1,4 +1,4 @@
 interface:
   display_name: "EVA"
-  short_description: "通过 EVA CLI 查询并导出股票、指数、期货和交易所加密货币数据"
+  short_description: "通过 EVA CLI 查询股票、指数、国内外期货、加密货币及服务端本地数据"
   default_prompt: "Use $eva to find and run the right EVA market data command."

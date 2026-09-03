@@ -36,6 +36,8 @@ class _EvaHandler(BaseHTTPRequestHandler):
         instrument_id = (
             f"global:crypto:{body.get('context', {}).get('venue')}:BTC-USDT"
             if instrument_type == "crypto"
+            else "global:future:OTC:XAU"
+            if instrument_type == "future" and body.get("query") == "XAU"
             else {
                 "index": "cn:index:CSI:000300",
                 "future": "cn:future:CFFEX:IF2609",
@@ -69,6 +71,19 @@ class _EvaHandler(BaseHTTPRequestHandler):
                 "data": [{"instrument_id": "cn:equity:XSHE:000001", "name": "平安银行"}],
                 "page": {"next_cursor": "next-page"},
                 "meta": {},
+            })
+        elif self.path.startswith("/v1/local-data/instruments?"):
+            self._send({
+                "schema": "eva.local-instrument-list.v1",
+                "data": [{
+                    "instrument_id": "global:future:OTC:XAU", "symbol": "XAU",
+                    "type": "future", "market": "GLOBAL", "daily_records": 42,
+                }],
+                "page": {"total": 1, "limit": 10, "offset": 0},
+                "meta": {
+                    "local_only": True,
+                    "storage": {"daily_bars": 42, "minute_bars": 0, "database_bytes": 4096},
+                },
             })
         elif self.path.endswith("/quote"):
             self._send({"schema": "eva.quote.v1", "data": {"last": "11.11"}, "meta": {}})
@@ -225,6 +240,41 @@ def test_futures_commands_resolve_and_query_daily_exchange_data() -> None:
         },
     }) in _EvaHandler.requests
     assert ("GET", "/v1/instruments/cn%3Afuture%3ACFFEX%3AIF2609/bars?interval=1d&start=2026-08-01&end=2026-08-21&adjustment=none", None) in _EvaHandler.requests
+
+
+def test_futures_commands_query_global_reference_series() -> None:
+    with EvaServerFixture() as url:
+        bars = run_cli(
+            "--server-url", url, "futures", "bars", "--symbol", "XAU",
+            "--interval", "1d", "--limit", "1",
+        )
+
+    assert bars.returncode == 0
+    assert ("POST", "/v1/instrument-resolve", {
+        "query": "XAU", "context": {
+            "instrument_type": "future", "capability": "bars",
+        },
+    }) in _EvaHandler.requests
+    assert ("GET", "/v1/instruments/global%3Afuture%3AOTC%3AXAU/bars?interval=1d&adjustment=none", None) in _EvaHandler.requests
+
+
+def test_server_local_data_list() -> None:
+    with EvaServerFixture() as url:
+        local = run_cli(
+            "--server-url", url, "local-data", "list", "--query", "gold",
+            "--type", "future", "--market", "GLOBAL", "--interval", "1d",
+            "--limit", "10", "--offset", "0",
+        )
+
+    assert json.loads(local.stdout) == {
+        "items": [{
+            "instrument_id": "global:future:OTC:XAU", "symbol": "XAU",
+            "type": "future", "market": "GLOBAL", "daily_records": 42,
+        }],
+        "page": {"total": 1, "limit": 10, "offset": 0},
+        "storage": {"daily_bars": 42, "minute_bars": 0, "database_bytes": 4096},
+    }
+    assert ("GET", "/v1/local-data/instruments?q=gold&type=future&market=GLOBAL&interval=1d&limit=10&offset=0", None) in _EvaHandler.requests
 
 
 def test_crypto_commands_require_and_preserve_exchange_venue() -> None:

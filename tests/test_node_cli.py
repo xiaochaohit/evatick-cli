@@ -58,6 +58,7 @@ def test_every_node_leaf_command_has_offline_help(node_cli: Path) -> None:
         ("health",), ("version",), ("config", "set"), ("config", "show"),
         ("instrument", "list"), ("instrument", "search"),
         ("instrument", "resolve"), ("instrument", "show"),
+        ("local-data", "list"),
         ("stock", "quotes"), ("stock", "bars"),
         ("index", "quotes"), ("index", "bars"), ("index", "constituents"),
         ("futures", "quotes"), ("futures", "bars"),
@@ -210,6 +211,23 @@ def test_node_futures_commands_resolve_and_query_daily_exchange_data(node_cli: P
         "/v1/instruments/cn%3Afuture%3ACFFEX%3AIF2609/bars?"
         "interval=1d&start=2026-08-01&end=2026-08-21&adjustment=none"
     ), None) in _EvaHandler.requests
+
+
+def test_node_global_futures_and_server_inventory_commands(node_cli: Path) -> None:
+    with EvaServerFixture() as url:
+        global_bars = run_node(
+            node_cli, "--server-url", url, "futures", "bars",
+            "--symbol", "XAU", "--interval", "1d", "--limit", "1",
+        )
+        local = run_node(
+            node_cli, "--server-url", url, "local-data", "list",
+            "--type", "future", "--market", "GLOBAL", "--interval", "1d",
+            "--limit", "10", "--offset", "0",
+        )
+
+    assert global_bars.returncode == 0, global_bars.stderr
+    assert json.loads(local.stdout)["items"][0]["instrument_id"] == "global:future:OTC:XAU"
+    assert ("GET", "/v1/local-data/instruments?type=future&market=GLOBAL&interval=1d&limit=10&offset=0", None) in _EvaHandler.requests
 
 
 def test_node_cli_covers_discovery_and_index_constituent_commands(node_cli: Path) -> None:

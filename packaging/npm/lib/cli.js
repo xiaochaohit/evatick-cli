@@ -19,7 +19,7 @@ const ROOT_HELP = `NAME
     eva
 
 PURPOSE
-    通过 EVA 查询股票、指数、中国期货和交易所加密货币数据。
+    通过 EVA 查询股票、指数、国内与国际期货、交易所加密货币及服务端本地数据。
 
 USAGE
     eva [--config PATH] [--server-url URL] [--api-key KEY] COMMAND [OPTIONS]
@@ -36,6 +36,7 @@ COMMANDS
     health
     index
     instrument
+    local-data
     stock
     version
 `;
@@ -51,9 +52,11 @@ const HELP = {
   "instrument search": "Usage: eva instrument search [OPTIONS]\n\nOptions:\n  --query TEXT  [required]\n  --type [equity|index|future|crypto]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --limit INTEGER\n  --output PATH\n  --format [json|jsonl|csv|parquet]\n  --overwrite\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "instrument resolve": "Usage: eva instrument resolve [OPTIONS]\n\nOptions:\n  --query TEXT  [required]\n  --type [equity|index|future|crypto]\n  --venue TEXT\n  --publisher TEXT\n  --capability [quote|bars|constituents]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "instrument show": "Usage: eva instrument show [OPTIONS]\n\nOptions:\n  --id TEXT  [required]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
+  "local-data": "Usage: eva local-data [OPTIONS] COMMAND [ARGS]...\n\n  Inspect instruments stored in the server's local data warehouse.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list\n",
+  "local-data list": "Usage: eva local-data list [OPTIONS]\n\nOptions:\n  --query TEXT\n  --type [equity|index|future|crypto]\n  --market [CN|GLOBAL]\n  --interval [1m|1d]\n  --offset INTEGER  [default: 0]\n  --limit INTEGER  [default: 30]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   stock: "Usage: eva stock [OPTIONS] COMMAND [ARGS]...\n\n  Query mainland A-share data.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  quotes\n",
   index: "Usage: eva index [OPTIONS] COMMAND [ARGS]...\n\n  Query SSE, SZSE, and CSI index data.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  constituents\n  quotes\n",
-  futures: "Usage: eva futures [OPTIONS] COMMAND [ARGS]...\n\n  Query mainland China futures contracts.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  quotes\n",
+  futures: "Usage: eva futures [OPTIONS] COMMAND [ARGS]...\n\n  Query mainland futures and global commodity reference series.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  quotes\n",
   crypto: "Usage: eva crypto [OPTIONS] COMMAND [ARGS]...\n\n  Query exchange-scoped cryptocurrency market data.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  bars\n  quotes\n",
   "stock quotes": "Usage: eva stock quotes [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
   "index quotes": "Usage: eva index quotes [OPTIONS]\n\nOptions:\n  --symbol TEXT  [required]\n  --timeout FLOAT  [default: 120]\n  --retries INTEGER  [default: 2]\n  --help\n",
@@ -324,6 +327,35 @@ async function dispatch(context, command, subcommand, arguments_) {
     process.stdout.write(`${dumps(response.data ?? {})}\n`);
     return;
   }
+  if (key === "local-data list") {
+    const options = parseOptions(arguments_, {
+      query: { type: "string" },
+      type: { type: "choice", choices: ["equity", "index", "future", "crypto"] },
+      market: { type: "choice", choices: ["CN", "GLOBAL"] },
+      interval: { type: "choice", choices: ["1m", "1d"] },
+      offset: { type: "integer", min: 0, default: 0 },
+      limit: { type: "integer", min: 1, max: 100, default: 30 },
+      ...requestDefinitions,
+    });
+    if (options.limit > 100) throw usage("Invalid value for '--limit': must be at most 100.");
+    const response = await client(context, options).request(
+      "GET",
+      `/v1/local-data/instruments?${queryString({
+        q: options.query,
+        type: options.type,
+        market: options.market,
+        interval: options.interval,
+        limit: options.limit,
+        offset: options.offset,
+      })}`,
+    );
+    process.stdout.write(`${dumps({
+      items: response.data ?? [],
+      page: response.page ?? { total: 0, limit: options.limit, offset: options.offset },
+      storage: (response.meta || {}).storage ?? null,
+    })}\n`);
+    return;
+  }
   if (key === "stock quotes" || key === "index quotes" || key === "futures quotes" || key === "crypto quotes") {
     const options = parseOptions(arguments_, {
       symbol: { type: "string" },
@@ -393,7 +425,7 @@ async function dispatch(context, command, subcommand, arguments_) {
 function commandParts(remaining) {
   const command = remaining[0];
   if (!command) return {};
-  if (!["config", "health", "version", "instrument", "stock", "index", "futures", "crypto"].includes(command)) {
+  if (!["config", "health", "version", "instrument", "local-data", "stock", "index", "futures", "crypto"].includes(command)) {
     throw usage(`No such command '${command}'.`);
   }
   if (["health", "version"].includes(command)) {
@@ -406,6 +438,7 @@ function commandParts(remaining) {
   const valid = {
     config: ["set", "show"],
     instrument: ["list", "search", "resolve", "show"],
+    "local-data": ["list"],
     stock: ["quotes", "bars"],
     index: ["quotes", "bars", "constituents"],
     futures: ["quotes", "bars"],

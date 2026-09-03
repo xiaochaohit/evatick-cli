@@ -50,7 +50,7 @@ def build_package(output: Path) -> None:
     manifest = common_manifest(
         "@evatick/cli",
         version,
-        "EVA Tick CLI for deterministic A-share, Chinese index, mainland futures, and exchange-scoped crypto market data",
+        "EVA Tick CLI for deterministic A-share, Chinese index, domestic and global futures, exchange-scoped crypto, and server-local data",
     )
     manifest.update({
         "bin": {"eva": "bin/eva.js"},

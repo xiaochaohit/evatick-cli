@@ -16,7 +16,7 @@
 
 EVA CLI 为大模型提供稳定的命令行接口，通过版本化的 EVA HTTP API 发现金融标的并查询规范化市场数据。规范标的 ID、一致的 JSON 响应、显式错误和确定性命令，让模型更容易理解、组合和使用金融数据，而不必依赖特定数据提供方的约定。
 
-当前版本覆盖中国内地 A 股、上交所/深交所/中证指数、CFFEX/SHFE/INE/CZCE/DCE/GFEX 期货，以及按交易所隔离的 Binance 和 Coinbase 加密货币。
+当前版本覆盖中国内地 A 股、上交所/深交所/中证指数、CFFEX/SHFE/INE/CZCE/DCE/GFEX 国内期货、国际黄金白银与原油日线参考/连续序列，以及按交易所隔离的 Binance 和 Coinbase 加密货币。
 
 ![Codex 通过 EVA Tick 查询平安银行行情](docs/assets/eva-tick-codex-demo.gif)
 
@@ -132,13 +132,14 @@ eva crypto quotes --symbol BTC-USDT --venue BINANCE
 | `eva instrument search` | 按名称、标识或别名搜索标的 |
 | `eva instrument resolve` | 将用户输入解析为规范金融标的 |
 | `eva instrument show` | 按 ID 查看规范金融标的 |
+| `eva local-data list` | 查看服务端本地仓库中的数据，可按市场、类型和周期筛选 |
 | `eva stock quotes` | 查询最新 A 股行情快照 |
 | `eva stock bars` | 查询 A 股 OHLCV 行情柱 |
 | `eva index quotes` | 查询最新指数行情快照 |
 | `eva index bars` | 查询指数 OHLCV 行情柱 |
 | `eva index constituents` | 查询指定生效日期的指数成分 |
-| `eva futures quotes` | 查询中国期货合约行情快照 |
-| `eva futures bars` | 查询中国期货合约日行情柱 |
+| `eva futures quotes` | 查询国内期货合约行情快照 |
+| `eva futures bars` | 查询国内期货合约或国际商品参考/连续序列的日行情柱 |
 | `eva crypto quotes` | 查询指定交易所的加密货币行情快照 |
 | `eva crypto bars` | 查询指定交易所的加密货币行情柱 |
 
@@ -172,6 +173,8 @@ eva index constituents --symbol 000300 --as-of 2026-08-15 --limit 20
 eva futures quotes --symbol IF2609
 eva futures bars --symbol SC2609 \
   --interval 1d --start 2026-08-01 --end 2026-08-15
+eva futures bars --symbol XAU \
+  --interval 1d --start 2026-08-01 --end 2026-08-15
 
 eva crypto quotes --symbol BTC-USDT --venue BINANCE
 eva crypto bars --symbol BTC-USD --venue COINBASE \
@@ -179,6 +182,16 @@ eva crypto bars --symbol BTC-USD --venue COINBASE \
   --start 2026-08-01 \
   --end 2026-08-15
 ```
+
+### 查看服务端本地数据
+
+```shell
+eva local-data list --type future --market CN --interval 1d
+eva local-data list --type future --market GLOBAL --interval 1d
+eva local-data list --type crypto --market GLOBAL --interval 1m
+```
+
+`local-data list` 只列出已经写入服务端本地历史仓库的数据，并返回分页信息和仓库存储统计；它不同于列出服务端全部规范标的的 `instrument list`。
 
 行情柱支持 `1m`、`5m`、`15m`、`30m`、`60m`、`1d`、`1w` 和 `1mo` 周期。Coinbase 支持其中的 `1m`、`5m`、`15m`、`60m` 和 `1d`。加密货币命令必须传入 `--venue BINANCE` 或 `--venue COINBASE`，且只查询该交易所。股票行情柱默认使用前复权；传入 `--adjustment none` 可获取不复权价格，`--adjustment backward` 可获取后复权价格。复权模式仅适用于股票。
 

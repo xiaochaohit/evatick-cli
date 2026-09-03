@@ -19,8 +19,8 @@ def test_npm_package_is_dependency_free_node_cli(tmp_path: Path) -> None:
     assert manifest["bin"] == {"eva": "bin/eva.js"}
     assert manifest["engines"] == {"node": ">=18"}
     assert manifest["description"] == (
-        "EVA Tick CLI for deterministic A-share, Chinese index, mainland futures, "
-        "and exchange-scoped crypto market data"
+        "EVA Tick CLI for deterministic A-share, Chinese index, domestic and global "
+        "futures, exchange-scoped crypto, and server-local data"
     )
     assert {"financial-data", "market-data", "ai-agent", "codex"} <= set(manifest["keywords"])
     assert "dependencies" not in manifest
